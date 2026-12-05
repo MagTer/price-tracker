@@ -8,14 +8,19 @@ Read on every turn: only what binds every task. Knowledge for one kind of task i
 
 **Status (2026-08-13): the extraction is done and this is a live product.** It is deployed in prod. Phase 04.1 — package data moved from `Product` to `ProductStore` — is built, verified, and deployed. Test suite: no count is written here, because a count rots exactly like a pinned version does — the authority is the last green CI run (`gh run view "$(gh run list --workflow=ci.yml --limit=1 --json databaseId -q '.[0].databaseId')" --log | grep passed`), which prints both figures. No local Postgres is needed to run the integration tier — `docker run --rm -e POSTGRES_USER=price_tracker -e POSTGRES_PASSWORD=price_tracker -e POSTGRES_DB=price_tracker -p 55432:5432 postgres:16` plus `TEST_DATABASE_URL` pointed at it runs all of it, and that is how a schema change should be verified before it is tagged.
 
-**Deploy state: DO NOT state it from this file — read it, every time, with the one command below.** No pinned version is recorded here on purpose. A written-down version is wrong the moment Magnus bumps, and a stale one has already been repeated back to him as fact ("prod runs v0.32.1" when prod was four releases further on, at v0.36.0) — an assertion about someone else's system that costs them trust in every other claim in the same message. **Magnus bumps the pin himself, directly in the GitHub web UI** (commits read "Update price-tracker image to version X"), so the deployment truth is the home-server repo's file, not this machine and not a memory of it:
+**Deploy state: DO NOT state it from this file — read it, every time, with the one command below.** No pinned version is recorded here on purpose. A written-down version is wrong the moment Magnus bumps, and a stale one has already been repeated back to him as fact ("prod runs v0.32.1" when prod was four releases further on, at v0.36.0) — an assertion about someone else's system that costs them trust in every other claim in the same message. **Magnus decides the bump**, so the deployment truth is the home-server repo's file, not this machine and not a memory of it. Bump commits have read "Update price-tracker image to version X" (web UI) and "chore(price-tracker): bump image to vX.Y.Z". Who makes a given bump is not recorded here; read it with `gh api "repos/MagTer/home-server/commits?path=clusters/base/price-tracker"`.
 
 ```bash
 # WHAT PROD IS PINNED TO — the authority. No SSH, no clone, works from anywhere.
-# The pin is a digest under a comment naming its tag, in the shared base, so it moves the lab
-# and production together. (Until 2026-10-02 it was compose/dokploy-apps/…, now gone: 404.)
+# The pin is one line, `image: ghcr.io/magter/price-tracker:<tag>@sha256:<digest>`, in the
+# shared base, so it moves the lab and production together (home-server:ADR-041, 2026-11-18).
+# Until then the tag sat in a comment above a digest-only line, and this recipe grepped for
+# that comment. From 2026-11-18 to 2026-12-05 it printed NOTHING and still exited 0, which
+# reads as "no pin" rather than "wrong query". An empty answer here is a broken recipe, not
+# an undeployed app. (Until 2026-10-02 the file was compose/dokploy-apps/…, now gone: 404.)
 gh api repos/MagTer/home-server/contents/clusters/base/price-tracker/app.yaml \
-  --jq '.content' | tr -d '\n' | base64 -d | grep -A1 '# ghcr.io/magter/price-tracker:'
+  --jq '.content' | tr -d '\n' | base64 -d | grep -E 'image: *ghcr\.io/magter/price-tracker:' \
+  || echo 'UNKNOWN: no price-tracker image line found, so the pin format has moved again'
 # The newest tag HERE — the gap between the two is what is undeployed. `--sort=v:refname` is
 # NOT optional: git tag sorts LEXICALLY, so v0.9.0 sorts after every v0.1x–v0.5x tag and a
 # bare `git tag | tail -1` answers v0.9.0 no matter how far the repo has come. That is the
@@ -249,7 +254,7 @@ gh run watch "$(gh run list --workflow=release.yml --limit=1 --json databaseId -
 
 - A schema change means **a new alembic revision** (additive, on top of the chain — see Gotcha 3 for why a shipped revision is never rewritten in place). The deploy applies it via `alembic upgrade head`; verify with `alembic check`, not `alembic current`.
 
-**Then tell Magnus the tag is built and needs the deploy bump** — and say which version is pending against what is pinned *right now*, read with the command in the Deploy state paragraph, never recalled. Deploying is a change to the pinned digest and its tag comment in the home-server repo's `clusters/base/price-tracker/app.yaml`, which **Magnus makes himself in the GitHub web UI** (GitOps split: this repo builds, the platform repo is the deployment truth). **That repo is not this repo — do not edit it from here**, and the release is not live until that bump lands.
+**Then tell Magnus the tag is built and needs the deploy bump** — and say which version is pending against what is pinned *right now*, read with the command in the Deploy state paragraph, never recalled. Deploying is a change to the `image:` line (tag and digest, home-server:ADR-041) in the home-server repo's `clusters/base/price-tracker/app.yaml`, and **Magnus decides it** (GitOps split: this repo builds, the platform repo is the deployment truth). **That repo is not this repo — do not edit it from here**, and the release is not live until that bump lands.
 
 Docs-only, planning-only, or test-only commits do **not** earn a tag; they ride along with the next real one.
 
