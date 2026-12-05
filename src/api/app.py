@@ -3,14 +3,18 @@
 import asyncio
 import logging
 from contextlib import asynccontextmanager
+from datetime import UTC, datetime
 from pathlib import Path
 
-from fastapi import FastAPI
-from fastapi.responses import JSONResponse, RedirectResponse
+from fastapi import Depends, FastAPI
+from fastapi.responses import JSONResponse, PlainTextResponse, RedirectResponse
 from fastapi.staticfiles import StaticFiles
 from sqlalchemy import text
+from sqlalchemy.ext.asyncio import AsyncSession
 
+from api.admin import get_db
 from api.admin import router as admin_router
+from domain import metrics
 from domain.scheduler import PriceCheckScheduler, scheduler_enabled_from_env
 from infra.db import async_session_factory, engine
 from infra.leader_lock import PostgresLeaderLock
@@ -107,6 +111,25 @@ def create_app() -> FastAPI:
             },
             # 503 makes the container healthcheck surface a dead DB in Dokploy
             status_code=200 if db_ok else 503,
+        )
+
+    # The operational snapshot for the home platform (domain/metrics.py). Off the gated
+    # router like /health, because its reader is Layer 0 running `kubectl exec` into this
+    # pod and fetching localhost — it has no identity to present. From outside the cluster
+    # the whole host is behind Cloudflare Access; only /mcp/ is exempt there. It carries
+    # counts per store and nothing about any product.
+    @app.get("/metrics", include_in_schema=False)
+    async def prometheus_metrics(session: AsyncSession = Depends(get_db)):
+        try:
+            async with asyncio.timeout(10):
+                stores = await metrics.snapshot(session, datetime.now(UTC).replace(tzinfo=None))
+        except Exception as e:
+            # Unknown, never zeros: a page of zero broken links read from a dead database
+            # is the confident wrong answer the brief must not repeat.
+            logger.warning("GET /metrics could not read the database: %s", e)
+            return PlainTextResponse("# database unreadable\n", status_code=503)
+        return PlainTextResponse(
+            metrics.render(stores), media_type="text/plain; version=0.0.4; charset=utf-8"
         )
 
     app.include_router(admin_router)
