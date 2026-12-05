@@ -22,7 +22,7 @@ and so must anything added later. The judgement:
 
 Deliberately NOT here: automatic retirement or repointing of broken links. The flag is a
 work list for the operator; the actions stay where they live in the edit dialog
-(Kontrollera nu, Pausa länk, Byt URL, Ta bort länk). Byt URL keeps the history and was
+(Kontrollera nu, Pausa länk, Byt adress, Ta bort länk). Byt adress keeps the history and was
 refused until the operator asked for it (2026-12-05, price-tracker:ADR-001). The failed
 attempts against the OLD URL still count until the new one answers — the dialog runs a
 check right after the replacement so one "ok" clears them.

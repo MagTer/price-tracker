@@ -33,7 +33,11 @@ material the tracker exists to keep.
    by the scheduler, and is never judged broken by `domain/link_health.py`. Every deal,
    validation and statistics query already filtered on `is_active`.
 2. **Replace the URL** (`PUT /product-stores/{id}/url`), by the operator only (the write gate):
-   - The new URL must belong to the link's own store (`match_store_by_url`, the quick-add rule).
+   - The new URL must belong to the link's own store (`match_store_by_url`, the quick-add rule)
+     and, for a chain that prices per physical butik (ICA's `/stores/<id>/`), to the same
+     butik (`butik_id_from_url`). The butik half was missing in the first draft and was found
+     by the PR review: a host check alone let Maxi Sandviken's history continue on
+     Björksätra's page.
    - `store_url` stays globally unique (409 on a URL another link has).
    - The operator's `package_quantity` is kept. The page's `scraped_package_quantity` is
      cleared, because it was read from the old page.
@@ -47,7 +51,8 @@ material the tracker exists to keep.
 - **Automatic repointing or retirement of a broken link.** A broken flag means the page did not
   answer. It does not say which page replaced it, and repointing to a wrong page would put
   another product's prices into this history without anything showing it.
-- **Repointing to another store.** That would let Willys history continue on an ICA page.
+- **Repointing to another store or butik.** That would let Willys history continue on an ICA
+  page, or one ICA butik's history continue on another butik's page.
 - **Suggesting a successor automatically** (store search by name or EAN). Not built. Whether a
   re-numbered product keeps its EAN was not measured, and Willys renamed this one, so name
   matching is unreliable.

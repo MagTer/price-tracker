@@ -250,6 +250,30 @@ class TestReplaceUrl:
         assert r.status_code == 400
         assert (await _reload(session_factory, link.id)).store_url == link.store_url
 
+    async def test_an_ica_url_at_another_butik_is_refused(self, client, session_factory):
+        """ICA prices per physical butik (the /stores/<id>/ segment), under ONE Store row.
+        Host equality alone let Maxi Sandviken's history continue on Björksätra's page —
+        found by the PR review of this change."""
+        maxi = "https://handlaprivatkund.ica.se/stores/1003396/products/roast-n-toast/{}"
+        async with session_factory() as s:
+            store = (await s.execute(select(Store).where(Store.slug == "ica"))).scalar_one()
+            link = await _seed_link(s, url=maxi.format(_code()))
+            (
+                await s.execute(select(ProductStore).where(ProductStore.id == link.id))
+            ).scalar_one().store_id = store.id
+            await s.commit()
+
+        r = await client.put(
+            f"/product-stores/{link.id}/url",
+            json={"store_url": "https://handlaprivatkund.ica.se/stores/1004503/products/x/1"},
+        )
+        assert r.status_code == 400
+        assert (await _reload(session_factory, link.id)).store_url == link.store_url
+
+        same_butik = maxi.format(_code())
+        r = await client.put(f"/product-stores/{link.id}/url", json={"store_url": same_butik})
+        assert r.status_code == 200, r.text
+
     async def test_a_url_another_link_tracks_is_409(self, client, session_factory):
         async with session_factory() as s:
             taken = await _seed_link(s)

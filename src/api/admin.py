@@ -74,6 +74,7 @@ from domain.pricing import (
 )
 from domain.quickadd import (
     PackageGuess,
+    butik_id_from_url,
     derive_unit,
     match_store_by_url,
     parse_package_from_name,
@@ -1628,7 +1629,9 @@ async def replace_link_url(
     What keeps this from rewriting the meaning of the history, which is why it was refused
     until the operator asked for it:
     - **Same store only.** The new URL's host must match the link's own store, so Willys
-      history can never continue on an ICA page.
+      history can never continue on an ICA page — and its butik segment
+      (``butik_id_from_url``) must match the old one, because ICA prices per physical butik
+      under one chain-level Store row.
     - **The operator's amount stays, the page's reading is cleared.** ``package_quantity`` is
       intent; ``scraped_package_quantity`` was read off the OLD page and is evidence about a
       page we no longer look at — the next check reads the new one, and the
@@ -1668,6 +1671,18 @@ async def replace_link_url(
                 status_code=400,
                 detail=(
                     f"Adressen hör inte till {product_store.store.name} — "
+                    "en länk kan bara byta adress inom sin egen butik"
+                ),
+            )
+
+        # ICA prices per PHYSICAL butik under one chain-level Store row, so the host check
+        # above is not enough: the /stores/<id>/ segment must match too, or one butik's
+        # history would continue on another's page (found by the PR review, 2026-12-05).
+        if butik_id_from_url(new_url) != butik_id_from_url(product_store.store_url):
+            raise HTTPException(
+                status_code=400,
+                detail=(
+                    "Adressen hör till en annan butik inom kedjan — "
                     "en länk kan bara byta adress inom sin egen butik"
                 ),
             )

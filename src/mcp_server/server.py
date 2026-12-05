@@ -229,6 +229,10 @@ async def compare_stores(product_name: str) -> str:
 
         for link in links:
             store = link.get("store_name") or "?"
+            # price-tracker:ADR-001: a paused link's price is frozen at its last check. Marked,
+            # not hidden — the same rule the app follows for in_stock.
+            if link.get("is_active") is False:
+                store += " (pausad)"
             package = link.get("package_size") or "—"
             price = _fmt_price(link.get("price_sek"))
             offer = _fmt_price(link.get("offer_price_sek"))
