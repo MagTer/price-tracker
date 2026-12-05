@@ -139,6 +139,8 @@ src/
 │   │                # comparison, matched-basket store ranking) — docs in the module
 │   ├── link_health.py # THE judgement of a broken link (repeated non-blocked failures
 │   │                #  in check_attempts) — feeds the Trasig länk facet + links-panel badge
+│   ├── metrics.py   # THE operational snapshot served at GET /metrics (links, broken links,
+│   │                #  24 h attempts per store) — counts only, the verdict is link_health's
 │   ├── validation.py # THE data-quality judgement (tier regressions + jämförpris
 │   │                # contradictions) — feeds Statistik's Datakvalitet + the buy-list mail
 │   ├── deals.py     # THE deal query + verdict (billigast vs the product's cheapest other
@@ -273,6 +275,9 @@ telemetry-query logs logs-infra '_time:24h kubernetes.container_name:=price-trac
 Every console line is one JSON object (`infra/logbuffer.py`, `JsonLineFormatter`, since 2026-10-06), and the collector turns its keys into fields: `level` (Python's level name), `logger`, the message as `_msg`, a traceback in `exc`, and `time` as the row's timestamp. uvicorn's own loggers are routed through the same handler, so the access log is `logger:="uvicorn.access"`. Before this, every line was text and the store and Grafana read its level as "unknown". Still text, so still level-less: the `alembic upgrade head` that runs before uvicorn in the container, and Python `warnings`.
 
 Live, from the ops LXC (the dev seat cannot reach the cluster's API): `sudo kubectl --kubeconfig /etc/talos-prod/kubeconfig -n price-tracker logs deploy/price-tracker --since=10m`.
+
+**`GET /metrics` is what the platform reads (v0.69.0).** Prometheus text: links per store (active/paused), broken links (`domain/link_health`'s judgement, never a second one), check attempts in the last 24 h by outcome, and each store's newest attempt. Every store and outcome is emitted at zero, so an absent series means "not read"; an unreadable database answers **503, never a page of zeros**. It sits off the gated router like `/health` because its reader, home-server's Layer 0, has no identity: it runs `kubectl exec` into the pod and fetches localhost, so no network path into the namespace was opened. Outside the cluster the host is behind Cloudflare Access. Broken links are a fact for the brief, not an alarm (home-server:ADR-035; operator, 2026-12-05). Read it as Layer 0 does:
+`sudo kubectl --kubeconfig /etc/talos-prod/kubeconfig -n price-tracker exec deploy/price-tracker -- python -c 'import httpx; print(httpx.get("http://127.0.0.1:8000/metrics").text)'` (from the ops LXC).
 
 The image is `python:3.12-slim` — **no `curl`**; for in-container HTTP probing use `python -c` with `httpx` (already a dep).
 
