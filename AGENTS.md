@@ -27,7 +27,7 @@ git tag --sort=v:refname | tail -1
 
 **Historical context:** [EXTRACTION.md](./EXTRACTION.md) describes the original 5-phase port. It is a **historical document, not current law** — where it conflicts with this file or with `docs/decisions.md`, those win.
 
-**Planning artifacts:** decisions (D-NN) and open items — among them the MCP registration against the Hermes gateway — are in `docs/decisions.md`; a plan in flight is in `docs/planning/`. GSD's `.planning/` is retired and left the tree after `f78ab77` (`docs/decisions.md` says how to read it).
+**Planning artifacts:** decisions (D-NN) and open items — among them the MCP registration against the Hermes gateway — are in `docs/decisions.md`; decisions taken from 2026-12-05 on are ADRs in `docs/decisions/NNN-<slug>.md`, cited as `price-tracker:ADR-NNN`; a plan in flight is in `docs/planning/`. GSD's `.planning/` is retired and left the tree after `f78ab77` (`docs/decisions.md` says how to read it).
 
 **Release history is `git log`.** The per-release index ("Since 04.1", v0.14–v0.66.0) was removed after its unique facts moved into the skills; read it with `git show 9d0b71e:AGENTS.md` (or `git show 88e99e9:CLAUDE.md`).
 

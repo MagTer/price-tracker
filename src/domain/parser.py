@@ -96,8 +96,21 @@ class PriceParser:
         )
 
     @staticmethod
-    def _gone(e: ProductGoneError, store_slug: str) -> PriceExtractionResult:
-        logger.warning("Product gone at %s: %s - ending the ladder", store_slug, e)
+    def _gone(
+        e: ProductGoneError,
+        store_slug: str,
+        store_url: str | None,
+        product_name: str | None,
+    ) -> PriceExtractionResult:
+        # The URL and product are what a reader of the log needs to find the link; without
+        # them prod logged "Product gone at willys" daily and could not say for which link.
+        logger.warning(
+            "Product gone at %s: %s (%s, %s) - ending the ladder",
+            store_slug,
+            e,
+            product_name,
+            store_url,
+        )
         return PriceParser._no_price("product_gone", f"produkten finns inte hos butiken ({e})")
 
     async def extract_price(
@@ -138,7 +151,7 @@ class PriceParser:
                 # "no price on the page".
                 raise
             except ProductGoneError as e:
-                return self._gone(e, store_slug)
+                return self._gone(e, store_slug, store_url, product_name)
             except Exception as e:
                 logger.warning(
                     "API extractor failed, trying the page: %s", e, extra={"store": store_slug}
@@ -167,7 +180,7 @@ class PriceParser:
                     extra={"store": store_slug},
                 )
             except ProductGoneError as e:
-                return self._gone(e, store_slug)
+                return self._gone(e, store_slug, store_url, product_name)
             except Exception as e:
                 logger.warning(
                     "Page-state extractor failed, falling back to JSON-LD: %s",

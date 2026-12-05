@@ -667,12 +667,34 @@
                             onclick="saveManualPrice()">Notera pris</button>
                 </div>
             </details>
+            <!-- price-tracker:ADR-001 (2026-12-05): a store that RE-NUMBERS a product (Willys moved Roast'n Toast
+                 to a new article code) used to leave two choices — keep a link failing every
+                 morning, or delete it and its history. The new address keeps the history; the
+                 server refuses a URL at another store, and the save runs a check at once so the
+                 operator sees whether the new page answers. Collapsed: it is rare and weighty. -->
+            <details class="manual-price admin-only" id="edit-link-url-section">
+                <summary>&#128279; Byt adress &#8212; butiken har bytt artikelnummer</summary>
+                <div onkeydown="if(event.key==='Enter'){event.preventDefault();replaceLinkUrl();}">
+                    <p class="form-hint">Prishistoriken följer med till den nya adressen. Bara
+                        för samma vara i samma butik — en annan vara ska vara en ny länk.</p>
+                    <div class="form-group">
+                        <label for="edit-link-url">Ny adress</label>
+                        <input type="url" id="edit-link-url" class="form-input"
+                               placeholder="https://www.willys.se/produkt/…">
+                    </div>
+                    <button type="button" class="btn btn-primary"
+                            onclick="replaceLinkUrl()">Byt adress och kontrollera</button>
+                </div>
+            </details>
             <!-- Same shape as the product dialog: the destructive action sits with the fields
                  it destroys, far left of Spara. It was "Avlänka" on the row — jargon, not
                  Swedish, and a third button on every link row for something done twice a year. -->
             <div class="form-actions">
                 <button type="button" class="btn btn-danger admin-only" id="edit-pkg-delete"
                         onclick="deleteLinkFromDialog()">Ta bort länk</button>
+                <!-- Pausing keeps the history; Ta bort länk deletes it (price-tracker:ADR-001). -->
+                <button type="button" class="btn admin-only" id="edit-pkg-pause"
+                        onclick="toggleLinkActive()">Pausa länk</button>
                 <button type="submit" class="btn btn-primary">Spara</button>
                 <button type="button" class="btn" onclick="closeModal('modal-edit-packaging')">Avbryt</button>
             </div>
@@ -5243,7 +5265,7 @@ function buildOfferOccasions(offers, unit) {
             // A row about a link nobody can buy from should say so rather than send the
             // reader looking for a page we stopped tracking.
             + (o.link_is_active === false
-                ? ' <span class="badge badge-muted">borttagen länk</span>' : '');
+                ? ' <span class="badge badge-muted">pausad länk</span>' : '');
 
         let verdict, cls;
         if (o.was_cheapest === true) {
@@ -5453,8 +5475,13 @@ function buildLinksTable(rows, unit) {
               )}">trasig länk</span>`
             : '';
 
+        // price-tracker:ADR-001: a paused link stays listed — its history is real — but says it is not checked.
+        const pausedBadge = r.is_active === false
+            ? ' <span class="badge badge-muted" title="Kontrolleras inte — återuppta i Redigera">pausad</span>'
+            : '';
+
         html += `<tr>
-            <td>${storeLinkHtml(r.store_name, r.store_url)}${brokenBadge}</td>
+            <td>${storeLinkHtml(r.store_name, r.store_url)}${brokenBadge}${pausedBadge}</td>
             <td>${pkg}</td>
             <td>${priceCell}</td>
             <td>${unitCell}</td>
@@ -5564,7 +5591,66 @@ function showEditPackagingModal(productStoreId) {
     // sv-SE renders YYYY-MM-DD, which is what <input type="date"> wants. The browser's own
     // day is the right one here: the person typing is standing in the same timezone.
     document.getElementById('manual-date').value = new Date().toLocaleDateString('sv-SE');
+    // Byt adress: collapsed and prefilled with the CURRENT address on every open — editing
+    // the old URL is the usual move, and a value left from another link must never be sent.
+    const urlSection = document.getElementById('edit-link-url-section');
+    if (urlSection) urlSection.open = false;
+    document.getElementById('edit-link-url').value = (link && link.store_url) || '';
+    document.getElementById('edit-pkg-pause').textContent =
+        link && link.is_active === false ? 'Återuppta länk' : 'Pausa länk';
     openModal('modal-edit-packaging');
+}
+
+// price-tracker:ADR-001: a new address for the same product at the same store, keeping the history. The
+// server owns every rule (same store, unique URL); this only asks, sends, and then checks
+// at once, because the failed attempts against the OLD address keep the link flagged
+// broken until the new one answers.
+async function replaceLinkUrl() {
+    const id = document.getElementById('edit-pkg-link-id').value;
+    const url = document.getElementById('edit-link-url').value.trim();
+    const link = (productLinks || []).find(l => l.product_store_id === id);
+    if (!url) { showToast('Ange den nya adressen', 'error'); return; }
+    if (link && url === link.store_url) { showToast('Adressen är densamma som förut', 'error'); return; }
+    const what = link ? [link.store_name, link.package_size].filter(Boolean).join(' ') : 'länken';
+    if (!confirm('Byta adress för ' + what + '? Prishistoriken följer med.')) return;
+    try {
+        await apiPut('/product-stores/' + id + '/url', { store_url: url });
+    } catch (err) {
+        showToast('Fel: ' + err.message, 'error');
+        return;
+    }
+    closeModal('modal-edit-packaging');
+    showToast('Ny adress sparad — kontrollerar…');
+    try {
+        const res = await apiPost('/check/' + id, {});
+        // /check answers 200 with price_sek null when the page held no price; saying
+        // "Kontrollerad" then would claim the new address works when it does not.
+        showToast(res.price_sek == null
+            ? 'Ny adress sparad, men inget pris hittades på sidan'
+            : 'Ny adress sparad och kontrollerad', res.price_sek == null ? 'error' : undefined);
+    } catch (err) {
+        showToast('Ny adress sparad, men kontrollen misslyckades: ' + err.message, 'error');
+    }
+    await reloadProductLinks();
+    loadProducts();
+    loadStats();
+}
+
+// price-tracker:ADR-001: pause keeps the link and its history but stops its checks; resume reschedules it.
+async function toggleLinkActive() {
+    const id = document.getElementById('edit-pkg-link-id').value;
+    const link = (productLinks || []).find(l => l.product_store_id === id);
+    const resume = !!link && link.is_active === false;
+    try {
+        await apiPut('/product-stores/' + id + '/active', { is_active: resume });
+        closeModal('modal-edit-packaging');
+        showToast(resume ? 'Länken kontrolleras igen' : 'Länken pausad — historiken finns kvar');
+        await reloadProductLinks();
+        loadProducts();
+        loadStats();
+    } catch (err) {
+        showToast('Fel: ' + err.message, 'error');
+    }
 }
 
 // Record a price a human saw. Validated twice on purpose — the server refuses an inverted

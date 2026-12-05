@@ -4,6 +4,7 @@ What happens when every tier declines, or a store says the product is gone, live
 tests/test_ladder_without_llm.py beside the decision that removed the model tier.
 """
 
+import logging
 from decimal import Decimal
 from unittest.mock import AsyncMock, MagicMock
 
@@ -202,3 +203,29 @@ class TestLadderOrder:
         )
 
         assert extraction_source(result) == "jsonld"
+
+
+class TestGoneLogNamesTheLink:
+    """ "Product gone at willys" used to be the whole line: on 2026-12-05 prod logged it daily
+    for two Willys links and the log could not say which — the URL was the one fact needed to
+    find the link, and it was in scope."""
+
+    async def test_the_line_carries_url_and_product(self, caplog):
+        from domain.parser import PriceParser
+        from domain.result import ProductGoneError
+
+        parser = PriceParser()
+        gone = MagicMock()
+        gone.extract = AsyncMock(side_effect=ProductGoneError("Willys API: HTTP 404"))
+        parser._api_extractors["willys"] = gone
+        url = "https://www.willys.se/produkt/Roast-n-Toast-101263781_ST"
+
+        with caplog.at_level(logging.WARNING, logger="domain.parser"):
+            result = await parser.extract_price(
+                "", "willys", product_name="Roast'n Toast", store_url=url
+            )
+
+        assert result.price_sek is None
+        (record,) = [r for r in caplog.records if "gone" in r.getMessage()]
+        assert url in record.getMessage()
+        assert "Roast'n Toast" in record.getMessage()

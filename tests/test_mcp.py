@@ -376,6 +376,25 @@ class TestMcpTools:
         assert "saknar mängd" in rows[2]
 
     @patch("mcp_server.server._get_service")
+    async def test_compare_stores_marks_a_paused_link(self, mock_get_svc):
+        """A paused link's price is frozen, not a shelf anyone checked (price-tracker:ADR-001).
+        Marked, not hidden — the same rule as in_stock."""
+        mock_service = MagicMock()
+        mock_service.get_products = AsyncMock(
+            return_value=[{"id": "p1", "name": "Lambi Toalettpapper", "unit": "st"}]
+        )
+        links = [dict(link) for link in LAMBI_LINKS]
+        links[0]["is_active"] = False
+        mock_service.get_links_for_product = AsyncMock(return_value=links)
+        mock_get_svc.return_value = mock_service
+
+        result = await compare_stores.fn("lambi")
+        rows = [ln for ln in result.splitlines() if ln.startswith("| ") and " kr" in ln]
+
+        assert rows[0].startswith("| Willys (pausad) |")
+        assert "(pausad)" not in rows[1]
+
+    @patch("mcp_server.server._get_service")
     async def test_compare_stores_two_links_same_store(self, mock_get_svc):
         """The phase's acceptance scenario at the MCP boundary.
 

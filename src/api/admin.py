@@ -12,6 +12,7 @@ from datetime import UTC, date, datetime, time, timedelta
 from decimal import ROUND_HALF_UP, Decimal, InvalidOperation
 from pathlib import Path
 from typing import Any
+from urllib.parse import urlparse
 
 from fastapi import APIRouter, Depends, HTTPException, Request, Response, UploadFile
 from fastapi.responses import HTMLResponse
@@ -24,6 +25,8 @@ from api.auth import Principal, get_principal, require_admin_for_writes, require
 from api.schemas import (
     BladAnalyzeRequest,
     DealResponse,
+    LinkActiveUpdate,
+    LinkUrlUpdate,
     ManualPricePoint,
     PricePointResponse,
     PriceWatchCreate,
@@ -71,6 +74,7 @@ from domain.pricing import (
 )
 from domain.quickadd import (
     PackageGuess,
+    butik_id_from_url,
     derive_unit,
     match_store_by_url,
     parse_package_from_name,
@@ -301,6 +305,9 @@ def _link_payload(
         # THE judgement). Derived and self-clearing like quantity_mismatch.
         "is_broken": health is not None,
         "broken_detail": health.last_detail if health is not None else None,
+        # price-tracker:ADR-001: a paused link is still listed (its history is there) but is
+        # not checked.
+        "is_active": ps.is_active,
     }
 
 
@@ -1477,8 +1484,9 @@ async def update_link_packaging(
 ) -> dict[str, str | float | None]:
     """Edit a link's packaging — its amount and its human-readable label (04.1 D-11).
 
-    Deliberately cannot change store_url: the URL is the link's identity, and re-pointing it at
-    a different page would rewrite the meaning of the link's entire price history.
+    Deliberately cannot change store_url: replacing the page the history continues from is its
+    own, guarded action (``replace_link_url``, price-tracker:ADR-001), never a side effect of
+    a packaging save.
 
     Args:
         product_store_id: ProductStore UUID.
@@ -1539,6 +1547,171 @@ async def update_link_packaging(
             sanitize_log(product_store_id),
         )
         raise HTTPException(status_code=500, detail="Failed to update packaging") from e
+
+
+@router.put(
+    "/product-stores/{product_store_id}/active",
+)
+async def set_link_active(
+    product_store_id: str,
+    data: LinkActiveUpdate,
+    session: AsyncSession = Depends(get_db),
+) -> dict[str, str | bool | None]:
+    """Pause or resume a link's checks — the alternative to deleting it (price-tracker:ADR-001).
+
+    Deleting a link deletes its price history (the relationship cascades), so a product the
+    store has dropped used to leave two choices: lose the history, or keep a link failing
+    every morning. A paused link keeps its history, is skipped by the scheduler, is never
+    flagged broken (``link_health``), and is out of every deal and validation query, all of
+    which already filtered on ``is_active``.
+
+    Security:
+        Requires IAP header auth; the write gate makes this admin-only.
+    """
+    try:
+        ps_uuid = uuid.UUID(product_store_id)
+    except ValueError as e:
+        raise HTTPException(status_code=400, detail="Ogiltigt format på product_store_id") from e
+
+    try:
+        product_store = (
+            await session.execute(
+                select(ProductStore)
+                .options(joinedload(ProductStore.store))
+                .where(ProductStore.id == ps_uuid)
+            )
+        ).scalar_one_or_none()
+        if not product_store:
+            raise HTTPException(status_code=404, detail="Produkt–butikslänken hittades inte")
+
+        product_store.is_active = data.is_active
+        if data.is_active:
+            # Resume from the link's own schedule — the same resolution the scheduler and the
+            # frequency endpoint use — rather than from whatever next_check_at held when paused.
+            product_store.next_check_at = await next_check_time_for_link(
+                session,
+                product_store,
+                product_store.store,
+                datetime.now(UTC).replace(tzinfo=None),
+            )
+        await session.commit()
+
+        LOGGER.info(
+            "Link %s %s", sanitize_log(product_store_id), "resumed" if data.is_active else "paused"
+        )
+        return {
+            "message": "Link resumed" if data.is_active else "Link paused",
+            "is_active": product_store.is_active,
+            "next_check_at": (
+                product_store.next_check_at.isoformat() if product_store.next_check_at else None
+            ),
+        }
+    except HTTPException:
+        raise
+    except Exception as e:
+        LOGGER.exception("Failed to set active on link %s", sanitize_log(product_store_id))
+        raise HTTPException(status_code=500, detail="Failed to update link") from e
+
+
+@router.put(
+    "/product-stores/{product_store_id}/url",
+)
+async def replace_link_url(
+    product_store_id: str,
+    data: LinkUrlUpdate,
+    session: AsyncSession = Depends(get_db),
+) -> dict[str, str | None]:
+    """Replace a link's store URL and keep its price history (price-tracker:ADR-001).
+
+    For a product the store re-numbered: Willys moved Pågen's Roast'n Toast to a new article
+    code, the old one answered 404 every morning, and the product was on the shelf all along.
+
+    What keeps this from rewriting the meaning of the history, which is why it was refused
+    until the operator asked for it:
+    - **Same store only.** The new URL's host must match the link's own store, so Willys
+      history can never continue on an ICA page — and its butik segment
+      (``butik_id_from_url``) must match the old one, because ICA prices per physical butik
+      under one chain-level Store row.
+    - **The operator's amount stays, the page's reading is cleared.** ``package_quantity`` is
+      intent; ``scraped_package_quantity`` was read off the OLD page and is evidence about a
+      page we no longer look at — the next check reads the new one, and the
+      quantity-mismatch flag then says whether the package changed too.
+    - **Due now.** ``next_check_at`` is set to now so the new URL is proven by the next cycle
+      even if nobody presses Kontrollera nu (the dialog does press it).
+
+    The change is logged with both URLs; there is no other audit row.
+
+    Security:
+        Requires IAP header auth; the write gate makes this admin-only.
+    """
+    try:
+        ps_uuid = uuid.UUID(product_store_id)
+    except ValueError as e:
+        raise HTTPException(status_code=400, detail="Ogiltigt format på product_store_id") from e
+
+    new_url = data.store_url.strip()
+    parsed = urlparse(new_url)
+    if parsed.scheme not in ("http", "https") or not parsed.netloc:
+        raise HTTPException(status_code=400, detail="Ange en fullständig webbadress (https://…)")
+
+    try:
+        product_store = (
+            await session.execute(
+                select(ProductStore)
+                .options(joinedload(ProductStore.store))
+                .where(ProductStore.id == ps_uuid)
+            )
+        ).scalar_one_or_none()
+        if not product_store:
+            raise HTTPException(status_code=404, detail="Produkt–butikslänken hittades inte")
+
+        # THE store-by-URL rule quick-add uses, asked about this link's store alone.
+        if match_store_by_url(new_url, [product_store.store]) is None:
+            raise HTTPException(
+                status_code=400,
+                detail=(
+                    f"Adressen hör inte till {product_store.store.name} — "
+                    "en länk kan bara byta adress inom sin egen butik"
+                ),
+            )
+
+        # ICA prices per PHYSICAL butik under one chain-level Store row, so the host check
+        # above is not enough: the /stores/<id>/ segment must match too, or one butik's
+        # history would continue on another's page (found by the PR review, 2026-12-05).
+        if butik_id_from_url(new_url) != butik_id_from_url(product_store.store_url):
+            raise HTTPException(
+                status_code=400,
+                detail=(
+                    "Adressen hör till en annan butik inom kedjan — "
+                    "en länk kan bara byta adress inom sin egen butik"
+                ),
+            )
+
+        old_url = product_store.store_url
+        product_store.store_url = new_url
+        if new_url != old_url:
+            product_store.scraped_package_quantity = None
+            product_store.next_check_at = datetime.now(UTC).replace(tzinfo=None)
+        await session.commit()
+    except HTTPException:
+        raise
+    except IntegrityError as e:
+        # store_url is globally unique — the same arm the link-create path has.
+        raise HTTPException(
+            status_code=409,
+            detail="Den här butiks-URL:en bevakas redan av en annan länk",
+        ) from e
+    except Exception as e:
+        LOGGER.exception("Failed to replace URL on link %s", sanitize_log(product_store_id))
+        raise HTTPException(status_code=500, detail="Failed to replace link URL") from e
+
+    LOGGER.info(
+        "Link %s URL replaced: %s -> %s",
+        sanitize_log(product_store_id),
+        sanitize_log(old_url),
+        sanitize_log(new_url),
+    )
+    return {"message": "Link URL replaced", "store_url": new_url, "previous_url": old_url}
 
 
 @router.post(

@@ -2,7 +2,7 @@
 
 from decimal import Decimal
 
-from pydantic import BaseModel
+from pydantic import BaseModel, StrictBool
 
 
 class ProductCreate(BaseModel):
@@ -63,9 +63,9 @@ class ProductStoreLink(BaseModel):
 class ProductStoreUpdate(BaseModel):
     """Schema for editing a link's packaging (04.1 D-11).
 
-    Deliberately exposes NEITHER store_id NOR store_url. The URL is the link's identity now;
-    re-pointing a link at a different page would silently rewrite the meaning of its entire
-    price history. Delete the link and create a new one instead.
+    Deliberately exposes NEITHER store_id NOR store_url. Replacing the URL is its own action
+    (LinkUrlUpdate, PUT /product-stores/{id}/url, price-tracker:ADR-001) so it is never a side
+    effect of an ordinary packaging save; the store never changes.
     """
 
     package_size: str | None = None
@@ -73,6 +73,22 @@ class ProductStoreUpdate(BaseModel):
     # Per-link store display name — editable here because the butik does not change the
     # link's identity (the URL does); relabeling never rewrites history's meaning.
     store_label: str | None = None
+
+
+class LinkActiveUpdate(BaseModel):
+    """Pause (False) or resume (True) a link's checks. Its price history is untouched."""
+
+    is_active: StrictBool
+
+
+class LinkUrlUpdate(BaseModel):
+    """Replace a link's store URL, keeping its price history (price-tracker:ADR-001).
+
+    A separate, deliberate action rather than a field on ProductStoreUpdate: packaging edits
+    happen often and casually, while a new URL changes which page the history continues from.
+    """
+
+    store_url: str
 
 
 class BladAnalyzeRequest(BaseModel):
