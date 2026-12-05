@@ -482,6 +482,9 @@ class PriceTrackerService:
                                 if product_store.id in broken
                                 else None
                             ),
+                            # price-tracker:ADR-001: a paused link is listed but not
+                            # checked (twin of api.admin._link_payload — change both).
+                            "is_active": product_store.is_active,
                         }
                     )
 

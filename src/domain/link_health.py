@@ -15,13 +15,17 @@ and so must anything added later. The judgement:
   Without this an ICA wall would spray "trasig länk" across every valid ICA link —
   inviting exactly the wrong response (deleting them), the same misread that made
   v0.19.0 stop verifying sibling links inline.
+- A PAUSED link (``is_active`` false) is never broken: pausing is the operator's answer
+  to the flag, and a paused link is not checked, so nothing could ever clear it.
 - One "ok" clears the flag by construction. Nothing is persisted, so there is nothing
   to dismiss — the same self-clearing shape as ``quantity_mismatch``.
 
-Deliberately NOT here: automatic retirement of broken links, and any "repoint the URL"
-affordance. The flag is a work list for the operator; the actions stay where they live
-(Kontrollera nu, Ta bort länk in the edit dialog), and a link's URL is its identity —
-the fix for a moved page is a new link via quick-add, never re-pointing.
+Deliberately NOT here: automatic retirement or repointing of broken links. The flag is a
+work list for the operator; the actions stay where they live in the edit dialog
+(Kontrollera nu, Pausa länk, Byt URL, Ta bort länk). Byt URL keeps the history and was
+refused until the operator asked for it (2026-12-05, price-tracker:ADR-001). The failed
+attempts against the OLD URL still count until the new one answers — the dialog runs a
+check right after the replacement so one "ok" clears them.
 """
 
 from __future__ import annotations
@@ -33,7 +37,7 @@ from typing import TYPE_CHECKING
 
 from sqlalchemy import func, select
 
-from domain.models import CheckAttempt
+from domain.models import CheckAttempt, ProductStore
 
 if TYPE_CHECKING:
     from sqlalchemy.ext.asyncio import AsyncSession
@@ -96,9 +100,11 @@ async def broken_links(
     )
     recent = (
         select(CheckAttempt.product_store_id, CheckAttempt.outcome, CheckAttempt.detail, rn)
+        .join(ProductStore, ProductStore.id == CheckAttempt.product_store_id)
         .where(
             CheckAttempt.product_store_id.in_(ids),
             CheckAttempt.outcome != "blocked",
+            ProductStore.is_active.is_(True),
         )
         .subquery()
     )
