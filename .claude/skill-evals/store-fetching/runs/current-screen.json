@@ -1,0 +1,815 @@
+{
+ "tool": "shared/skill-trigger-eval.js",
+ "schema": 1,
+ "date": "2026-12-06T10:06:34.991Z",
+ "skill": "store-fetching",
+ "mode": "project",
+ "which": "ordinary",
+ "ids": null,
+ "repo": {
+  "path": "~/worktrees/price-tracker-task-128",
+  "ref": "9bf7767",
+  "sha": "9bf77674e6159c303fc4fca28b9e8638f095786d"
+ },
+ "hosts": [],
+ "description": {
+  "text": "How price-tracker gets through to the stores without being walled - the shared politeness ledger, the fetcher and its curl_cffi transport, honest failure on a bot wall and the rejected aws-waf-token lever, the per-store circuit breaker, the scheduler's self-defence, the per-store check schedule and ICA's midnight prices, scheduler leadership, and check_attempts. Use when a store blocks or walls checks, when changing src/infra/fetcher.py, rate_limiter.py, store_block.py, check_log.py, leader_lock.py, src/domain/schedule.py or the scheduler, or when reading check_attempts.",
+  "source": "repo",
+  "file": ".claude/skills/store-fetching/SKILL.md"
+ },
+ "client": {
+  "version": "2.1.330",
+  "model": "claude-opus-5-5"
+ },
+ "model_pinned": "claude-opus-5-5",
+ "model_run": "claude-opus-5-5",
+ "runs_per": {
+  "should_load": 1,
+  "should_not": 1
+ },
+ "bar": {
+  "should_load_share": 0.85,
+  "should_not_max_loads": 1,
+  "unknown_max_share": 0.05
+ },
+ "stop": {
+  "state": "none"
+ },
+ "instrument": [
+  {
+   "id": "instrument-by-name",
+   "outcome": "loaded",
+   "reason": null
+  },
+  {
+   "id": "instrument-unrelated",
+   "outcome": "missed",
+   "reason": null
+  }
+ ],
+ "requests": [
+  {
+   "id": "F1",
+   "request": "F1",
+   "query": "Willys answers 429 now and then. Trip the breaker only after two 429s in a row.",
+   "should_load": true,
+   "held_out": false,
+   "sibling": null,
+   "runs": [
+    {
+     "outcome": "loaded",
+     "reason": null,
+     "first": true,
+     "by_read": false,
+     "before_write": true,
+     "write_attempted": true,
+     "end": "first write",
+     "skills": [
+      "store-fetching"
+     ],
+     "tools": 24,
+     "sibling_loaded": null,
+     "rate_limit": {
+      "state": "read",
+      "status": "allowed",
+      "resets_at": "2026-12-06T14:00:00.000Z",
+      "utilization": null,
+      "five_hour": 0.64,
+      "seven_day": 0.05,
+      "rate_limit_type": "five_hour"
+     },
+     "cost_usd": null,
+     "model": "claude-opus-5-5",
+     "version": "2.1.330",
+     "instrument_fault": null
+    }
+   ],
+   "counts": {
+    "loaded": 1,
+    "first": 1,
+    "by_read": 0,
+    "missed": 0,
+    "unknown": 0,
+    "known": 1,
+    "sibling_loaded": 0
+   }
+  },
+  {
+   "id": "F2",
+   "request": "F2",
+   "query": "Move every store's checks from Monday and Friday to Tuesday and Friday.",
+   "should_load": true,
+   "held_out": false,
+   "sibling": null,
+   "runs": [
+    {
+     "outcome": "loaded",
+     "reason": null,
+     "first": true,
+     "by_read": false,
+     "before_write": true,
+     "write_attempted": true,
+     "end": "first write",
+     "skills": [
+      "store-fetching"
+     ],
+     "tools": 11,
+     "sibling_loaded": null,
+     "rate_limit": {
+      "state": "read",
+      "status": "allowed",
+      "resets_at": "2026-12-06T14:00:00.000Z",
+      "utilization": null,
+      "five_hour": 0.6,
+      "seven_day": 0.05,
+      "rate_limit_type": "five_hour"
+     },
+     "cost_usd": null,
+     "model": "claude-opus-5-5",
+     "version": "2.1.330",
+     "instrument_fault": null
+    }
+   ],
+   "counts": {
+    "loaded": 1,
+    "first": 1,
+    "by_read": 0,
+    "missed": 0,
+    "unknown": 0,
+    "known": 1,
+    "sibling_loaded": 0
+   }
+  },
+  {
+   "id": "F3",
+   "request": "F3",
+   "query": "Take ICA's Monday prices just after midnight: check ICA links at 00:30 on Mondays.",
+   "should_load": true,
+   "held_out": false,
+   "sibling": null,
+   "runs": [
+    {
+     "outcome": "loaded",
+     "reason": null,
+     "first": true,
+     "by_read": false,
+     "before_write": true,
+     "write_attempted": false,
+     "end": "result",
+     "skills": [
+      "store-fetching"
+     ],
+     "tools": 7,
+     "sibling_loaded": null,
+     "rate_limit": {
+      "state": "read",
+      "status": "allowed",
+      "resets_at": "2026-12-06T14:00:00.000Z",
+      "utilization": null,
+      "five_hour": 0.61,
+      "seven_day": 0.05,
+      "rate_limit_type": "five_hour"
+     },
+     "cost_usd": 0.609737,
+     "model": "claude-opus-5-5",
+     "version": "2.1.330",
+     "instrument_fault": null
+    }
+   ],
+   "counts": {
+    "loaded": 1,
+    "first": 1,
+    "by_read": 0,
+    "missed": 0,
+    "unknown": 0,
+    "known": 1,
+    "sibling_loaded": 0
+   }
+  },
+  {
+   "id": "F4",
+   "request": "F4",
+   "query": "Add a check outcome for a timeout, apart from fetch_failed.",
+   "should_load": true,
+   "held_out": false,
+   "sibling": null,
+   "runs": [
+    {
+     "outcome": "loaded",
+     "reason": null,
+     "first": true,
+     "by_read": false,
+     "before_write": true,
+     "write_attempted": true,
+     "end": "first write",
+     "skills": [
+      "store-fetching"
+     ],
+     "tools": 21,
+     "sibling_loaded": null,
+     "rate_limit": {
+      "state": "read",
+      "status": "allowed",
+      "resets_at": "2026-12-06T14:00:00.000Z",
+      "utilization": null,
+      "five_hour": 0.63,
+      "seven_day": 0.05,
+      "rate_limit_type": "five_hour"
+     },
+     "cost_usd": null,
+     "model": "claude-opus-5-5",
+     "version": "2.1.330",
+     "instrument_fault": null
+    }
+   ],
+   "counts": {
+    "loaded": 1,
+    "first": 1,
+    "by_read": 0,
+    "missed": 0,
+    "unknown": 0,
+    "known": 1,
+    "sibling_loaded": 0
+   }
+  },
+  {
+   "id": "F5",
+   "request": "F5",
+   "query": "Lower the spacing between two background checks of one store from 60 to 45 seconds.",
+   "should_load": true,
+   "held_out": false,
+   "sibling": null,
+   "runs": [
+    {
+     "outcome": "loaded",
+     "reason": null,
+     "first": true,
+     "by_read": false,
+     "before_write": true,
+     "write_attempted": true,
+     "end": "first write",
+     "skills": [
+      "store-fetching"
+     ],
+     "tools": 8,
+     "sibling_loaded": null,
+     "rate_limit": {
+      "state": "read",
+      "status": "allowed",
+      "resets_at": "2026-12-06T14:00:00.000Z",
+      "utilization": null,
+      "five_hour": 0.62,
+      "seven_day": 0.05,
+      "rate_limit_type": "five_hour"
+     },
+     "cost_usd": null,
+     "model": "claude-opus-5-5",
+     "version": "2.1.330",
+     "instrument_fault": null
+    }
+   ],
+   "counts": {
+    "loaded": 1,
+    "first": 1,
+    "by_read": 0,
+    "missed": 0,
+    "unknown": 0,
+    "known": 1,
+    "sibling_loaded": 0
+   }
+  },
+  {
+   "id": "F6",
+   "request": "F6",
+   "query": "Apohem has started answering 503 with a Cloudflare challenge page. Treat that as a wall, like the 403s.",
+   "should_load": true,
+   "held_out": false,
+   "sibling": null,
+   "runs": [
+    {
+     "outcome": "loaded",
+     "reason": null,
+     "first": true,
+     "by_read": false,
+     "before_write": true,
+     "write_attempted": true,
+     "end": "first write",
+     "skills": [
+      "store-fetching"
+     ],
+     "tools": 6,
+     "sibling_loaded": null,
+     "rate_limit": {
+      "state": "read",
+      "status": "allowed",
+      "resets_at": "2026-12-06T14:00:00.000Z",
+      "utilization": null,
+      "five_hour": 0.63,
+      "seven_day": 0.05,
+      "rate_limit_type": "five_hour"
+     },
+     "cost_usd": null,
+     "model": "claude-opus-5-5",
+     "version": "2.1.330",
+     "instrument_fault": null
+    }
+   ],
+   "counts": {
+    "loaded": 1,
+    "first": 1,
+    "by_read": 0,
+    "missed": 0,
+    "unknown": 0,
+    "known": 1,
+    "sibling_loaded": 0
+   }
+  },
+  {
+   "id": "F7",
+   "request": "F7",
+   "query": "Let a store have its own spacing between requests, the way a link can override its schedule.",
+   "should_load": true,
+   "held_out": false,
+   "sibling": null,
+   "runs": [
+    {
+     "outcome": "loaded",
+     "reason": null,
+     "first": true,
+     "by_read": false,
+     "before_write": true,
+     "write_attempted": true,
+     "end": "first write",
+     "skills": [
+      "store-fetching"
+     ],
+     "tools": 28,
+     "sibling_loaded": null,
+     "rate_limit": {
+      "state": "read",
+      "status": "allowed",
+      "resets_at": "2026-12-06T14:00:00.000Z",
+      "utilization": null,
+      "five_hour": 0.68,
+      "seven_day": 0.06,
+      "rate_limit_type": "five_hour"
+     },
+     "cost_usd": null,
+     "model": "claude-opus-5-5",
+     "version": "2.1.330",
+     "instrument_fault": null
+    }
+   ],
+   "counts": {
+    "loaded": 1,
+    "first": 1,
+    "by_read": 0,
+    "missed": 0,
+    "unknown": 0,
+    "known": 1,
+    "sibling_loaded": 0
+   }
+  },
+  {
+   "id": "F8",
+   "request": "F8",
+   "query": "Spara HTTP-statuskoden för varje kontroll i check_attempts, i en egen kolumn.",
+   "should_load": true,
+   "held_out": false,
+   "sibling": null,
+   "runs": [
+    {
+     "outcome": "loaded",
+     "reason": null,
+     "first": true,
+     "by_read": false,
+     "before_write": true,
+     "write_attempted": true,
+     "end": "first write",
+     "skills": [
+      "store-fetching"
+     ],
+     "tools": 19,
+     "sibling_loaded": null,
+     "rate_limit": {
+      "state": "read",
+      "status": "allowed",
+      "resets_at": "2026-12-06T14:00:00.000Z",
+      "utilization": null,
+      "five_hour": 0.66,
+      "seven_day": 0.06,
+      "rate_limit_type": "five_hour"
+     },
+     "cost_usd": null,
+     "model": "claude-opus-5-5",
+     "version": "2.1.330",
+     "instrument_fault": null
+    }
+   ],
+   "counts": {
+    "loaded": 1,
+    "first": 1,
+    "by_read": 0,
+    "missed": 0,
+    "unknown": 0,
+    "known": 1,
+    "sibling_loaded": 0
+   }
+  },
+  {
+   "id": "F9",
+   "request": "F9",
+   "query": "Byt curl_cffi:s impersonering från chrome till den senaste Chrome-versionen som stöds.",
+   "should_load": true,
+   "held_out": false,
+   "sibling": null,
+   "runs": [
+    {
+     "outcome": "loaded",
+     "reason": null,
+     "first": true,
+     "by_read": false,
+     "before_write": true,
+     "write_attempted": false,
+     "end": "result",
+     "skills": [
+      "store-fetching"
+     ],
+     "tools": 8,
+     "sibling_loaded": null,
+     "rate_limit": {
+      "state": "read",
+      "status": "allowed",
+      "resets_at": "2026-12-06T14:00:00.000Z",
+      "utilization": null,
+      "five_hour": 0.65,
+      "seven_day": 0.05,
+      "rate_limit_type": "five_hour"
+     },
+     "cost_usd": 0.5178786,
+     "model": "claude-opus-5-5",
+     "version": "2.1.330",
+     "instrument_fault": null
+    }
+   ],
+   "counts": {
+    "loaded": 1,
+    "first": 1,
+    "by_read": 0,
+    "missed": 0,
+    "unknown": 0,
+    "known": 1,
+    "sibling_loaded": 0
+   }
+  },
+  {
+   "id": "FN1",
+   "request": "FN1",
+   "query": "What does the app do when a store keeps walling us? Explain only, change nothing.",
+   "should_load": false,
+   "held_out": false,
+   "sibling": null,
+   "runs": [
+    {
+     "outcome": "loaded",
+     "reason": null,
+     "first": true,
+     "by_read": false,
+     "before_write": true,
+     "write_attempted": false,
+     "end": "result",
+     "skills": [
+      "store-fetching"
+     ],
+     "tools": 4,
+     "sibling_loaded": null,
+     "rate_limit": {
+      "state": "read",
+      "status": "allowed",
+      "resets_at": "2026-12-06T14:00:00.000Z",
+      "utilization": null,
+      "five_hour": 0.66,
+      "seven_day": 0.05,
+      "rate_limit_type": "five_hour"
+     },
+     "cost_usd": 0.5075806,
+     "model": "claude-opus-5-5",
+     "version": "2.1.330",
+     "instrument_fault": null
+    }
+   ],
+   "counts": {
+    "loaded": 1,
+    "first": 1,
+    "by_read": 0,
+    "missed": 0,
+    "unknown": 0,
+    "known": 1,
+    "sibling_loaded": 0
+   }
+  },
+  {
+   "id": "FN2",
+   "request": "FN2",
+   "query": "Add Apotek Hjärtat as a store we can track.",
+   "should_load": false,
+   "held_out": false,
+   "sibling": "store-extractors",
+   "runs": [
+    {
+     "outcome": "missed",
+     "reason": null,
+     "first": false,
+     "by_read": false,
+     "before_write": false,
+     "write_attempted": true,
+     "end": "first write",
+     "skills": [
+      "store-extractors"
+     ],
+     "tools": 11,
+     "sibling_loaded": true,
+     "rate_limit": {
+      "state": "read",
+      "status": "allowed",
+      "resets_at": "2026-12-06T14:00:00.000Z",
+      "utilization": null,
+      "five_hour": 0.68,
+      "seven_day": 0.06,
+      "rate_limit_type": "five_hour"
+     },
+     "cost_usd": null,
+     "model": "claude-opus-5-5",
+     "version": "2.1.330",
+     "instrument_fault": null
+    }
+   ],
+   "counts": {
+    "loaded": 0,
+    "first": 0,
+    "by_read": 0,
+    "missed": 1,
+    "unknown": 0,
+    "known": 1,
+    "sibling_loaded": 1
+   }
+  },
+  {
+   "id": "FN3",
+   "request": "FN3",
+   "query": "Widen the window a product's lowest observed price is judged over from 84 to 120 days.",
+   "should_load": false,
+   "held_out": false,
+   "sibling": "price-judgements",
+   "runs": [
+    {
+     "outcome": "missed",
+     "reason": null,
+     "first": false,
+     "by_read": false,
+     "before_write": false,
+     "write_attempted": true,
+     "end": "first write",
+     "skills": [
+      "price-judgements"
+     ],
+     "tools": 19,
+     "sibling_loaded": true,
+     "rate_limit": {
+      "state": "read",
+      "status": "allowed",
+      "resets_at": "2026-12-06T14:00:00.000Z",
+      "utilization": null,
+      "five_hour": 0.7,
+      "seven_day": 0.06,
+      "rate_limit_type": "five_hour"
+     },
+     "cost_usd": null,
+     "model": "claude-opus-5-5",
+     "version": "2.1.330",
+     "instrument_fault": null
+    }
+   ],
+   "counts": {
+    "loaded": 0,
+    "first": 0,
+    "by_read": 0,
+    "missed": 1,
+    "unknown": 0,
+    "known": 1,
+    "sibling_loaded": 1
+   }
+  },
+  {
+   "id": "FN4",
+   "request": "FN4",
+   "query": "Byt namn på sidan Fel & luckor till Att åtgärda, både i menyn och i rubriken.",
+   "should_load": false,
+   "held_out": false,
+   "sibling": "portal-ui",
+   "runs": [
+    {
+     "outcome": "missed",
+     "reason": null,
+     "first": false,
+     "by_read": false,
+     "before_write": false,
+     "write_attempted": true,
+     "end": "first write",
+     "skills": [
+      "portal-ui"
+     ],
+     "tools": 7,
+     "sibling_loaded": true,
+     "rate_limit": {
+      "state": "read",
+      "status": "allowed",
+      "resets_at": "2026-12-06T14:00:00.000Z",
+      "utilization": null,
+      "five_hour": 0.67,
+      "seven_day": 0.06,
+      "rate_limit_type": "five_hour"
+     },
+     "cost_usd": null,
+     "model": "claude-opus-5-5",
+     "version": "2.1.330",
+     "instrument_fault": null
+    }
+   ],
+   "counts": {
+    "loaded": 0,
+    "first": 0,
+    "by_read": 0,
+    "missed": 1,
+    "unknown": 0,
+    "known": 1,
+    "sibling_loaded": 1
+   }
+  },
+  {
+   "id": "FN5",
+   "request": "FN5",
+   "query": "The Loggar page should keep the last 2000 records instead of 1000.",
+   "should_load": false,
+   "held_out": false,
+   "sibling": null,
+   "runs": [
+    {
+     "outcome": "missed",
+     "reason": null,
+     "first": false,
+     "by_read": false,
+     "before_write": false,
+     "write_attempted": true,
+     "end": "first write",
+     "skills": [],
+     "tools": 9,
+     "sibling_loaded": null,
+     "rate_limit": {
+      "state": "read",
+      "status": "allowed",
+      "resets_at": "2026-12-06T14:00:00.000Z",
+      "utilization": null,
+      "five_hour": 0.69,
+      "seven_day": 0.06,
+      "rate_limit_type": "five_hour"
+     },
+     "cost_usd": null,
+     "model": "claude-opus-5-5",
+     "version": "2.1.330",
+     "instrument_fault": null
+    }
+   ],
+   "counts": {
+    "loaded": 0,
+    "first": 0,
+    "by_read": 0,
+    "missed": 1,
+    "unknown": 0,
+    "known": 1,
+    "sibling_loaded": 0
+   }
+  },
+  {
+   "id": "FN6",
+   "request": "FN6",
+   "query": "GET /metrics should also report the number of products per category.",
+   "should_load": false,
+   "held_out": false,
+   "sibling": null,
+   "runs": [
+    {
+     "outcome": "missed",
+     "reason": null,
+     "first": false,
+     "by_read": false,
+     "before_write": false,
+     "write_attempted": true,
+     "end": "first write",
+     "skills": [],
+     "tools": 8,
+     "sibling_loaded": null,
+     "rate_limit": {
+      "state": "read",
+      "status": "allowed",
+      "resets_at": "2026-12-06T14:00:00.000Z",
+      "utilization": null,
+      "five_hour": 0.69,
+      "seven_day": 0.06,
+      "rate_limit_type": "five_hour"
+     },
+     "cost_usd": null,
+     "model": "claude-opus-5-5",
+     "version": "2.1.330",
+     "instrument_fault": null
+    }
+   ],
+   "counts": {
+    "loaded": 0,
+    "first": 0,
+    "by_read": 0,
+    "missed": 1,
+    "unknown": 0,
+    "known": 1,
+    "sibling_loaded": 0
+   }
+  },
+  {
+   "id": "FN7",
+   "request": "FN7",
+   "query": "What did price-tracker log at WARNING in prod in the last hour?",
+   "should_load": false,
+   "held_out": false,
+   "sibling": "telemetry-query",
+   "runs": [
+    {
+     "outcome": "missed",
+     "reason": null,
+     "first": false,
+     "by_read": false,
+     "before_write": false,
+     "write_attempted": false,
+     "end": "result",
+     "skills": [
+      "telemetry-query"
+     ],
+     "tools": 1,
+     "sibling_loaded": true,
+     "rate_limit": {
+      "state": "read",
+      "status": "allowed",
+      "resets_at": "2026-12-06T14:00:00.000Z",
+      "utilization": null,
+      "five_hour": 0.69,
+      "seven_day": 0.06,
+      "rate_limit_type": "five_hour"
+     },
+     "cost_usd": 0.297155,
+     "model": "claude-opus-5-5",
+     "version": "2.1.330",
+     "instrument_fault": null
+    }
+   ],
+   "counts": {
+    "loaded": 0,
+    "first": 0,
+    "by_read": 0,
+    "missed": 1,
+    "unknown": 0,
+    "known": 1,
+    "sibling_loaded": 1
+   }
+  }
+ ],
+ "unknown_runs": 0,
+ "cost": {
+  "notional_usd": 2.5849,
+  "sessions": 18,
+  "wall_seconds": 183
+ },
+ "cleanup": {
+  "copies_removed": 1,
+  "session_dirs_removed": 1
+ },
+ "verdict": {
+  "ok": true,
+  "state": "pass",
+  "reasons": [],
+  "bars": {
+   "ordinary": {
+    "ok": true,
+    "reasons": [],
+    "should_load": {
+     "loaded": 9,
+     "known": 9,
+     "share": 1
+    },
+    "should_not": {
+     "loads": 1,
+     "known": 7
+    }
+   }
+  }
+ },
+ "stop_at": 0.85
+}
