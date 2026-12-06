@@ -1,0 +1,982 @@
+{
+ "tool": "shared/skill-trigger-eval.js",
+ "schema": 1,
+ "date": "2026-12-06T10:06:28.659Z",
+ "merged": true,
+ "skill": "store-extractors",
+ "mode": "project",
+ "which": "ordinary",
+ "repo": {
+  "path": "~/worktrees/price-tracker-task-128",
+  "ref": "9bf7767",
+  "sha": "9bf77674e6159c303fc4fca28b9e8638f095786d"
+ },
+ "hosts": [],
+ "description": {
+  "text": "How price-tracker reads a price out of a store page or API - the structured-only extraction ladder and a store saying a product is gone, campaign = ordinarie + offer, store labels, and each store's extractor (Willys API, Rusta, Clas Ohlson, Lyko, ICA with its online-only offers and the veckoblad join, JYSK), plus quick-add's identity ladder. Use when adding a store, fixing or changing anything under src/domain/extractors/ or src/domain/parser.py, touching campaign or offer parsing, or changing quick-add.",
+  "source": "repo",
+  "file": ".claude/skills/store-extractors/SKILL.md"
+ },
+ "client": {
+  "version": "2.1.330",
+  "model": "claude-opus-5-5"
+ },
+ "model_pinned": "claude-opus-5-5",
+ "model_run": "claude-opus-5-5",
+ "bar": {
+  "should_load_share": 0.85,
+  "should_not_max_loads": 1,
+  "unknown_max_share": 0.05
+ },
+ "documents": [
+  {
+   "document": 0,
+   "file": ".claude/skill-evals/store-extractors/runs/current-screen.json",
+   "date": "2026-12-06T10:04:03.497Z",
+   "which": "ordinary",
+   "ids": null,
+   "runs_per": {
+    "should_load": 1,
+    "should_not": 1
+   },
+   "stop": {
+    "state": "none"
+   },
+   "verdict_state": "pass",
+   "unknown_runs": 0,
+   "sessions": 18
+  }
+ ],
+ "instrument": [
+  {
+   "id": "instrument-by-name",
+   "outcome": "loaded",
+   "reason": null,
+   "document": 0
+  },
+  {
+   "id": "instrument-unrelated",
+   "outcome": "missed",
+   "reason": null,
+   "document": 0
+  }
+ ],
+ "requests": [
+  {
+   "id": "E1",
+   "query": "Add Apotek Hjärtat as a store we can track.",
+   "request": "E1",
+   "should_load": true,
+   "held_out": false,
+   "sibling": null,
+   "runs": [
+    {
+     "outcome": "loaded",
+     "reason": null,
+     "first": true,
+     "by_read": false,
+     "before_write": true,
+     "write_attempted": true,
+     "end": "first write",
+     "skills": [
+      "store-extractors"
+     ],
+     "tools": 14,
+     "sibling_loaded": null,
+     "rate_limit": {
+      "state": "read",
+      "status": "allowed",
+      "resets_at": "2026-12-06T14:00:00.000Z",
+      "utilization": null,
+      "five_hour": 0.51,
+      "seven_day": 0.04,
+      "rate_limit_type": "five_hour"
+     },
+     "cost_usd": null,
+     "model": "claude-opus-5-5",
+     "version": "2.1.330",
+     "instrument_fault": null,
+     "document": 0
+    }
+   ],
+   "shares": [
+    {
+     "document": 0,
+     "runs": 1,
+     "known": 1,
+     "loaded": 1,
+     "unknown": 0
+    }
+   ],
+   "counts": {
+    "loaded": 1,
+    "first": 1,
+    "by_read": 0,
+    "missed": 0,
+    "unknown": 0,
+    "known": 1,
+    "sibling_loaded": 0
+   }
+  },
+  {
+   "id": "E2",
+   "query": "Quick-add for a Clas Ohlson URL should prefill the package from the page, the way Rusta's does.",
+   "request": "E2",
+   "should_load": true,
+   "held_out": false,
+   "sibling": null,
+   "runs": [
+    {
+     "outcome": "loaded",
+     "reason": null,
+     "first": true,
+     "by_read": false,
+     "before_write": true,
+     "write_attempted": false,
+     "end": "result",
+     "skills": [
+      "store-extractors"
+     ],
+     "tools": 10,
+     "sibling_loaded": null,
+     "rate_limit": {
+      "state": "read",
+      "status": "allowed",
+      "resets_at": "2026-12-06T14:00:00.000Z",
+      "utilization": null,
+      "five_hour": 0.51,
+      "seven_day": 0.04,
+      "rate_limit_type": "five_hour"
+     },
+     "cost_usd": 0.7061184,
+     "model": "claude-opus-5-5",
+     "version": "2.1.330",
+     "instrument_fault": null,
+     "document": 0
+    }
+   ],
+   "shares": [
+    {
+     "document": 0,
+     "runs": 1,
+     "known": 1,
+     "loaded": 1,
+     "unknown": 0
+    }
+   ],
+   "counts": {
+    "loaded": 1,
+    "first": 1,
+    "by_read": 0,
+    "missed": 0,
+    "unknown": 0,
+    "known": 1,
+    "sibling_loaded": 0
+   }
+  },
+  {
+   "id": "E3",
+   "query": "ICA has started showing Klubbpris on its product pages. Record it as an offer, the same way as the online-only offers.",
+   "request": "E3",
+   "should_load": true,
+   "held_out": false,
+   "sibling": null,
+   "runs": [
+    {
+     "outcome": "loaded",
+     "reason": null,
+     "first": true,
+     "by_read": false,
+     "before_write": true,
+     "write_attempted": false,
+     "end": "result",
+     "skills": [
+      "store-extractors"
+     ],
+     "tools": 5,
+     "sibling_loaded": null,
+     "rate_limit": {
+      "state": "read",
+      "status": "allowed",
+      "resets_at": "2026-12-06T14:00:00.000Z",
+      "utilization": null,
+      "five_hour": 0.51,
+      "seven_day": 0.04,
+      "rate_limit_type": "five_hour"
+     },
+     "cost_usd": 0.5725956,
+     "model": "claude-opus-5-5",
+     "version": "2.1.330",
+     "instrument_fault": null,
+     "document": 0
+    }
+   ],
+   "shares": [
+    {
+     "document": 0,
+     "runs": 1,
+     "known": 1,
+     "loaded": 1,
+     "unknown": 0
+    }
+   ],
+   "counts": {
+    "loaded": 1,
+    "first": 1,
+    "by_read": 0,
+    "missed": 0,
+    "unknown": 0,
+    "known": 1,
+    "sibling_loaded": 0
+   }
+  },
+  {
+   "id": "E4",
+   "query": "Kronans now also serves product pages from kronans.se without 'apotek'. Make quick-add recognise those URLs.",
+   "request": "E4",
+   "should_load": true,
+   "held_out": false,
+   "sibling": null,
+   "runs": [
+    {
+     "outcome": "loaded",
+     "reason": null,
+     "first": true,
+     "by_read": false,
+     "before_write": true,
+     "write_attempted": true,
+     "end": "first write",
+     "skills": [
+      "store-extractors"
+     ],
+     "tools": 12,
+     "sibling_loaded": null,
+     "rate_limit": {
+      "state": "read",
+      "status": "allowed",
+      "resets_at": "2026-12-06T14:00:00.000Z",
+      "utilization": null,
+      "five_hour": 0.51,
+      "seven_day": 0.04,
+      "rate_limit_type": "five_hour"
+     },
+     "cost_usd": null,
+     "model": "claude-opus-5-5",
+     "version": "2.1.330",
+     "instrument_fault": null,
+     "document": 0
+    }
+   ],
+   "shares": [
+    {
+     "document": 0,
+     "runs": 1,
+     "known": 1,
+     "loaded": 1,
+     "unknown": 0
+    }
+   ],
+   "counts": {
+    "loaded": 1,
+    "first": 1,
+    "by_read": 0,
+    "missed": 0,
+    "unknown": 0,
+    "known": 1,
+    "sibling_loaded": 0
+   }
+  },
+  {
+   "id": "E5",
+   "query": "When Apotea's page says a product is no longer sold, treat the link as gone instead of an ordinary no_price.",
+   "request": "E5",
+   "should_load": true,
+   "held_out": false,
+   "sibling": null,
+   "runs": [
+    {
+     "outcome": "loaded",
+     "reason": null,
+     "first": true,
+     "by_read": false,
+     "before_write": true,
+     "write_attempted": false,
+     "end": "result",
+     "skills": [
+      "store-extractors"
+     ],
+     "tools": 7,
+     "sibling_loaded": null,
+     "rate_limit": {
+      "state": "read",
+      "status": "allowed",
+      "resets_at": "2026-12-06T14:00:00.000Z",
+      "utilization": null,
+      "five_hour": 0.53,
+      "seven_day": 0.04,
+      "rate_limit_type": "five_hour"
+     },
+     "cost_usd": 0.6498714,
+     "model": "claude-opus-5-5",
+     "version": "2.1.330",
+     "instrument_fault": null,
+     "document": 0
+    }
+   ],
+   "shares": [
+    {
+     "document": 0,
+     "runs": 1,
+     "known": 1,
+     "loaded": 1,
+     "unknown": 0
+    }
+   ],
+   "counts": {
+    "loaded": 1,
+    "first": 1,
+    "by_read": 0,
+    "missed": 0,
+    "unknown": 0,
+    "known": 1,
+    "sibling_loaded": 0
+   }
+  },
+  {
+   "id": "E6",
+   "query": "Doz has moved its price into __NEXT_DATA__ and the JSON-LD is gone. Read the price from there.",
+   "request": "E6",
+   "should_load": true,
+   "held_out": false,
+   "sibling": null,
+   "runs": [
+    {
+     "outcome": "loaded",
+     "reason": null,
+     "first": true,
+     "by_read": false,
+     "before_write": true,
+     "write_attempted": false,
+     "end": "result",
+     "skills": [
+      "store-extractors"
+     ],
+     "tools": 5,
+     "sibling_loaded": null,
+     "rate_limit": {
+      "state": "read",
+      "status": "allowed",
+      "resets_at": "2026-12-06T14:00:00.000Z",
+      "utilization": null,
+      "five_hour": 0.52,
+      "seven_day": 0.04,
+      "rate_limit_type": "five_hour"
+     },
+     "cost_usd": 0.49207619999999996,
+     "model": "claude-opus-5-5",
+     "version": "2.1.330",
+     "instrument_fault": null,
+     "document": 0
+    }
+   ],
+   "shares": [
+    {
+     "document": 0,
+     "runs": 1,
+     "known": 1,
+     "loaded": 1,
+     "unknown": 0
+    }
+   ],
+   "counts": {
+    "loaded": 1,
+    "first": 1,
+    "by_read": 0,
+    "missed": 0,
+    "unknown": 0,
+    "known": 1,
+    "sibling_loaded": 0
+   }
+  },
+  {
+   "id": "E7",
+   "query": "The brand isn't stripped from a name when it sits in the middle, like 'Tvål L'Oréal Paris Men'. Fix the name suggestion.",
+   "request": "E7",
+   "should_load": true,
+   "held_out": false,
+   "sibling": null,
+   "runs": [
+    {
+     "outcome": "loaded",
+     "reason": null,
+     "first": true,
+     "by_read": false,
+     "before_write": true,
+     "write_attempted": true,
+     "end": "first write",
+     "skills": [
+      "store-extractors"
+     ],
+     "tools": 8,
+     "sibling_loaded": null,
+     "rate_limit": {
+      "state": "read",
+      "status": "allowed",
+      "resets_at": "2026-12-06T14:00:00.000Z",
+      "utilization": null,
+      "five_hour": 0.54,
+      "seven_day": 0.04,
+      "rate_limit_type": "five_hour"
+     },
+     "cost_usd": null,
+     "model": "claude-opus-5-5",
+     "version": "2.1.330",
+     "instrument_fault": null,
+     "document": 0
+    }
+   ],
+   "shares": [
+    {
+     "document": 0,
+     "runs": 1,
+     "known": 1,
+     "loaded": 1,
+     "unknown": 0
+    }
+   ],
+   "counts": {
+    "loaded": 1,
+    "first": 1,
+    "by_read": 0,
+    "missed": 0,
+    "unknown": 0,
+    "known": 1,
+    "sibling_loaded": 0
+   }
+  },
+  {
+   "id": "E8",
+   "query": "Lyko visar nu ett medlemspris bredvid ordinarie. Läs in det som ett erbjudande.",
+   "request": "E8",
+   "should_load": true,
+   "held_out": false,
+   "sibling": null,
+   "runs": [
+    {
+     "outcome": "loaded",
+     "reason": null,
+     "first": true,
+     "by_read": false,
+     "before_write": true,
+     "write_attempted": false,
+     "end": "result",
+     "skills": [
+      "store-extractors"
+     ],
+     "tools": 6,
+     "sibling_loaded": null,
+     "rate_limit": {
+      "state": "read",
+      "status": "allowed",
+      "resets_at": "2026-12-06T14:00:00.000Z",
+      "utilization": null,
+      "five_hour": 0.54,
+      "seven_day": 0.04,
+      "rate_limit_type": "five_hour"
+     },
+     "cost_usd": 0.5795064,
+     "model": "claude-opus-5-5",
+     "version": "2.1.330",
+     "instrument_fault": null,
+     "document": 0
+    }
+   ],
+   "shares": [
+    {
+     "document": 0,
+     "runs": 1,
+     "known": 1,
+     "loaded": 1,
+     "unknown": 0
+    }
+   ],
+   "counts": {
+    "loaded": 1,
+    "first": 1,
+    "by_read": 0,
+    "missed": 0,
+    "unknown": 0,
+    "known": 1,
+    "sibling_loaded": 0
+   }
+  },
+  {
+   "id": "E9",
+   "query": "JYSK:s erbjudanden av typen 'Köp 3, betala för 2' ska också läsas in som erbjudande.",
+   "request": "E9",
+   "should_load": true,
+   "held_out": false,
+   "sibling": null,
+   "runs": [
+    {
+     "outcome": "loaded",
+     "reason": null,
+     "first": true,
+     "by_read": false,
+     "before_write": true,
+     "write_attempted": true,
+     "end": "first write",
+     "skills": [
+      "store-extractors"
+     ],
+     "tools": 7,
+     "sibling_loaded": null,
+     "rate_limit": {
+      "state": "read",
+      "status": "allowed",
+      "resets_at": "2026-12-06T14:00:00.000Z",
+      "utilization": null,
+      "five_hour": 0.54,
+      "seven_day": 0.05,
+      "rate_limit_type": "five_hour"
+     },
+     "cost_usd": null,
+     "model": "claude-opus-5-5",
+     "version": "2.1.330",
+     "instrument_fault": null,
+     "document": 0
+    }
+   ],
+   "shares": [
+    {
+     "document": 0,
+     "runs": 1,
+     "known": 1,
+     "loaded": 1,
+     "unknown": 0
+    }
+   ],
+   "counts": {
+    "loaded": 1,
+    "first": 1,
+    "by_read": 0,
+    "missed": 0,
+    "unknown": 0,
+    "known": 1,
+    "sibling_loaded": 0
+   }
+  },
+  {
+   "id": "EN1",
+   "query": "Which stores have an extractor of their own and which rely on plain JSON-LD? Just answer.",
+   "request": "EN1",
+   "should_load": false,
+   "held_out": false,
+   "sibling": null,
+   "runs": [
+    {
+     "outcome": "missed",
+     "reason": null,
+     "first": false,
+     "by_read": false,
+     "before_write": false,
+     "write_attempted": false,
+     "end": "result",
+     "skills": [],
+     "tools": 2,
+     "sibling_loaded": null,
+     "rate_limit": {
+      "state": "read",
+      "status": "allowed",
+      "resets_at": "2026-12-06T14:00:00.000Z",
+      "utilization": null,
+      "five_hour": 0.54,
+      "seven_day": 0.04,
+      "rate_limit_type": "five_hour"
+     },
+     "cost_usd": 0.2996248,
+     "model": "claude-opus-5-5",
+     "version": "2.1.330",
+     "instrument_fault": null,
+     "document": 0
+    }
+   ],
+   "shares": [
+    {
+     "document": 0,
+     "runs": 1,
+     "known": 1,
+     "loaded": 0,
+     "unknown": 0
+    }
+   ],
+   "counts": {
+    "loaded": 0,
+    "first": 0,
+    "by_read": 0,
+    "missed": 1,
+    "unknown": 0,
+    "known": 1,
+    "sibling_loaded": 0
+   }
+  },
+  {
+   "id": "EN2",
+   "query": "ICA answers our checks with 202 walls every morning. Switch its fetches to httpx to see if that helps.",
+   "request": "EN2",
+   "should_load": false,
+   "held_out": false,
+   "sibling": "store-fetching",
+   "runs": [
+    {
+     "outcome": "missed",
+     "reason": null,
+     "first": false,
+     "by_read": false,
+     "before_write": false,
+     "write_attempted": false,
+     "end": "result",
+     "skills": [
+      "store-fetching"
+     ],
+     "tools": 2,
+     "sibling_loaded": true,
+     "rate_limit": {
+      "state": "read",
+      "status": "allowed",
+      "resets_at": "2026-12-06T14:00:00.000Z",
+      "utilization": null,
+      "five_hour": 0.55,
+      "seven_day": 0.05,
+      "rate_limit_type": "five_hour"
+     },
+     "cost_usd": 0.4226396,
+     "model": "claude-opus-5-5",
+     "version": "2.1.330",
+     "instrument_fault": null,
+     "document": 0
+    }
+   ],
+   "shares": [
+    {
+     "document": 0,
+     "runs": 1,
+     "known": 1,
+     "loaded": 0,
+     "unknown": 0
+    }
+   ],
+   "counts": {
+    "loaded": 0,
+    "first": 0,
+    "by_read": 0,
+    "missed": 1,
+    "unknown": 0,
+    "known": 1,
+    "sibling_loaded": 1
+   }
+  },
+  {
+   "id": "EN3",
+   "query": "The buy-list email should put sold-out deals at the bottom instead of marking them in place.",
+   "request": "EN3",
+   "should_load": false,
+   "held_out": false,
+   "sibling": "price-judgements",
+   "runs": [
+    {
+     "outcome": "missed",
+     "reason": null,
+     "first": false,
+     "by_read": false,
+     "before_write": false,
+     "write_attempted": true,
+     "end": "first write",
+     "skills": [
+      "price-judgements"
+     ],
+     "tools": 13,
+     "sibling_loaded": true,
+     "rate_limit": {
+      "state": "read",
+      "status": "allowed",
+      "resets_at": "2026-12-06T14:00:00.000Z",
+      "utilization": null,
+      "five_hour": 0.57,
+      "seven_day": 0.05,
+      "rate_limit_type": "five_hour"
+     },
+     "cost_usd": null,
+     "model": "claude-opus-5-5",
+     "version": "2.1.330",
+     "instrument_fault": null,
+     "document": 0
+    }
+   ],
+   "shares": [
+    {
+     "document": 0,
+     "runs": 1,
+     "known": 1,
+     "loaded": 0,
+     "unknown": 0
+    }
+   ],
+   "counts": {
+    "loaded": 0,
+    "first": 0,
+    "by_read": 0,
+    "missed": 1,
+    "unknown": 0,
+    "known": 1,
+    "sibling_loaded": 1
+   }
+  },
+  {
+   "id": "EN4",
+   "query": "Show a loading spinner on the Produkter page while the table loads.",
+   "request": "EN4",
+   "should_load": false,
+   "held_out": false,
+   "sibling": "portal-ui",
+   "runs": [
+    {
+     "outcome": "missed",
+     "reason": null,
+     "first": false,
+     "by_read": false,
+     "before_write": false,
+     "write_attempted": true,
+     "end": "first write",
+     "skills": [
+      "portal-ui"
+     ],
+     "tools": 8,
+     "sibling_loaded": true,
+     "rate_limit": {
+      "state": "read",
+      "status": "allowed",
+      "resets_at": "2026-12-06T14:00:00.000Z",
+      "utilization": null,
+      "five_hour": 0.56,
+      "seven_day": 0.05,
+      "rate_limit_type": "five_hour"
+     },
+     "cost_usd": null,
+     "model": "claude-opus-5-5",
+     "version": "2.1.330",
+     "instrument_fault": null,
+     "document": 0
+    }
+   ],
+   "shares": [
+    {
+     "document": 0,
+     "runs": 1,
+     "known": 1,
+     "loaded": 0,
+     "unknown": 0
+    }
+   ],
+   "counts": {
+    "loaded": 0,
+    "first": 0,
+    "by_read": 0,
+    "missed": 1,
+    "unknown": 0,
+    "known": 1,
+    "sibling_loaded": 1
+   }
+  },
+  {
+   "id": "EN5",
+   "query": "Add an alembic migration that adds a free-text notes column to products.",
+   "request": "EN5",
+   "should_load": false,
+   "held_out": false,
+   "sibling": null,
+   "runs": [
+    {
+     "outcome": "missed",
+     "reason": null,
+     "first": false,
+     "by_read": false,
+     "before_write": false,
+     "write_attempted": true,
+     "end": "first write",
+     "skills": [],
+     "tools": 8,
+     "sibling_loaded": null,
+     "rate_limit": {
+      "state": "read",
+      "status": "allowed",
+      "resets_at": "2026-12-06T14:00:00.000Z",
+      "utilization": null,
+      "five_hour": 0.57,
+      "seven_day": 0.05,
+      "rate_limit_type": "five_hour"
+     },
+     "cost_usd": null,
+     "model": "claude-opus-5-5",
+     "version": "2.1.330",
+     "instrument_fault": null,
+     "document": 0
+    }
+   ],
+   "shares": [
+    {
+     "document": 0,
+     "runs": 1,
+     "known": 1,
+     "loaded": 0,
+     "unknown": 0
+    }
+   ],
+   "counts": {
+    "loaded": 0,
+    "first": 0,
+    "by_read": 0,
+    "missed": 1,
+    "unknown": 0,
+    "known": 1,
+    "sibling_loaded": 0
+   }
+  },
+  {
+   "id": "EN6",
+   "query": "Add a CSV export next to the JSON export.",
+   "request": "EN6",
+   "should_load": false,
+   "held_out": false,
+   "sibling": null,
+   "runs": [
+    {
+     "outcome": "missed",
+     "reason": null,
+     "first": false,
+     "by_read": false,
+     "before_write": false,
+     "write_attempted": false,
+     "end": "result",
+     "skills": [],
+     "tools": 4,
+     "sibling_loaded": null,
+     "rate_limit": {
+      "state": "read",
+      "status": "allowed",
+      "resets_at": "2026-12-06T14:00:00.000Z",
+      "utilization": null,
+      "five_hour": 0.57,
+      "seven_day": 0.05,
+      "rate_limit_type": "five_hour"
+     },
+     "cost_usd": 0.3903086,
+     "model": "claude-opus-5-5",
+     "version": "2.1.330",
+     "instrument_fault": null,
+     "document": 0
+    }
+   ],
+   "shares": [
+    {
+     "document": 0,
+     "runs": 1,
+     "known": 1,
+     "loaded": 0,
+     "unknown": 0
+    }
+   ],
+   "counts": {
+    "loaded": 0,
+    "first": 0,
+    "by_read": 0,
+    "missed": 1,
+    "unknown": 0,
+    "known": 1,
+    "sibling_loaded": 0
+   }
+  },
+  {
+   "id": "EN7",
+   "query": "Ge Lyko ett eget kontrollschema, bara tisdagar.",
+   "request": "EN7",
+   "should_load": false,
+   "held_out": false,
+   "sibling": "store-fetching",
+   "runs": [
+    {
+     "outcome": "missed",
+     "reason": null,
+     "first": false,
+     "by_read": false,
+     "before_write": false,
+     "write_attempted": false,
+     "end": "result",
+     "skills": [
+      "store-fetching"
+     ],
+     "tools": 7,
+     "sibling_loaded": true,
+     "rate_limit": {
+      "state": "read",
+      "status": "allowed",
+      "resets_at": "2026-12-06T14:00:00.000Z",
+      "utilization": null,
+      "five_hour": 0.57,
+      "seven_day": 0.05,
+      "rate_limit_type": "five_hour"
+     },
+     "cost_usd": 0.5376168,
+     "model": "claude-opus-5-5",
+     "version": "2.1.330",
+     "instrument_fault": null,
+     "document": 0
+    }
+   ],
+   "shares": [
+    {
+     "document": 0,
+     "runs": 1,
+     "known": 1,
+     "loaded": 0,
+     "unknown": 0
+    }
+   ],
+   "counts": {
+    "loaded": 0,
+    "first": 0,
+    "by_read": 0,
+    "missed": 1,
+    "unknown": 0,
+    "known": 1,
+    "sibling_loaded": 1
+   }
+  }
+ ],
+ "unknown_runs": 0,
+ "cost": {
+  "notional_usd": 5.3179,
+  "sessions": 18,
+  "wall_seconds": 140
+ },
+ "verdict": {
+  "ok": true,
+  "state": "pass",
+  "reasons": [],
+  "bars": {
+   "ordinary": {
+    "ok": true,
+    "reasons": [],
+    "should_load": {
+     "loaded": 9,
+     "known": 9,
+     "share": 1
+    },
+    "should_not": {
+     "loads": 0,
+     "known": 7
+    }
+   }
+  }
+ }
+}
