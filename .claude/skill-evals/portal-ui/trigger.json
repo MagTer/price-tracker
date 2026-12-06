@@ -1,0 +1,90 @@
+{
+  "skill": "portal-ui",
+  "source": "agent-config:SKILL-TESTS-U5, 2026-12-06. Written: the one real opening message found for this repository (~/.claude/projects/-home-magnus-dev-price-tracker/*.jsonl, read 2026-12-06) asks for link errors to be exposed outside the app, which GET /metrics (v0.69.0) already does, so its premise no longer holds and it is not used. Two should-load requests (P6, P9) are in Swedish, and no should-not, the language the operator writes in (plan section 4, the request set); the rest are English. No held-out requests: the good-enough level of 2026-12-04 needs none. Premises checked against price-tracker at 9bf7767: the Produkter table has no last-checked column; the history modal has an 'Absolut pris' mode button; Produkter has a search input (#product-search) and Bevakningar has none; Loggar sits in the sidebar's Underhåll group in shell.html; 'Fel & luckor' is the page's label in shell.html; the category select is filled in walk order from domain/categories.py; no '/' shortcut exists; SEEN_CHEAPER_MIN_PCT is 10.0 in domain/deals.py; checks run [0, 4] for every store (alembic 0013); cf_access.py uses 60 s leeway; no store named Apotek Hjärtat is seeded. A link's displayed store is store_label or store.name (domain/models.py), so the name is hidden when a label is set.",
+  "requests": [
+    {
+      "id": "P1",
+      "query": "Add a column to the Produkter table that shows when each product was last checked.",
+      "should_load": true
+    },
+    {
+      "id": "P2",
+      "query": "Make the price-history chart open in 'Absolut pris' mode by default instead of kr/enhet.",
+      "should_load": true
+    },
+    {
+      "id": "P3",
+      "query": "Give Bevakningar a search box like the one on Produkter.",
+      "should_load": true
+    },
+    {
+      "id": "P4",
+      "query": "Move Loggar out of the Underhåll group and put it alone at the bottom of the sidebar.",
+      "should_load": true
+    },
+    {
+      "id": "P5",
+      "query": "Pressing / anywhere in the portal should put the cursor in the product search.",
+      "should_load": true
+    },
+    {
+      "id": "P6",
+      "query": "Byt namn på sidan Fel & luckor till Att åtgärda, både i menyn och i rubriken.",
+      "should_load": true
+    },
+    {
+      "id": "P7",
+      "query": "The category dropdown when editing a product should list the categories alphabetically, not in walk order.",
+      "should_load": true
+    },
+    {
+      "id": "P8",
+      "query": "On a phone the Att köpa rows are too tall, make them compact so more fit on the screen.",
+      "should_load": true
+    },
+    {
+      "id": "P9",
+      "query": "I länkpanelen ska både butikens namn och länkens etikett synas när länken har en etikett, inte bara etiketten.",
+      "should_load": true
+    },
+    {
+      "id": "PN1",
+      "query": "Which pages does the web UI have, and what is each one for? Just answer, don't change anything.",
+      "should_load": false
+    },
+    {
+      "id": "PN2",
+      "query": "A deal should count as badly timed only when the product has been at least 15 % cheaper, not 10 %.",
+      "should_load": false,
+      "sibling": "price-judgements"
+    },
+    {
+      "id": "PN3",
+      "query": "Add Apotek Hjärtat as a store we can track.",
+      "should_load": false,
+      "sibling": "store-extractors"
+    },
+    {
+      "id": "PN4",
+      "query": "Move every store's checks from Monday and Friday to Tuesday and Friday.",
+      "should_load": false,
+      "sibling": "store-fetching"
+    },
+    {
+      "id": "PN5",
+      "query": "The Cloudflare Access token check should allow 120 seconds of clock skew instead of 60.",
+      "should_load": false
+    },
+    {
+      "id": "PN6",
+      "query": "Add a test that the JSON export includes paused links.",
+      "should_load": false
+    },
+    {
+      "id": "PN7",
+      "query": "Cut a release of what is on main now.",
+      "should_load": false,
+      "sibling": "release"
+    }
+  ]
+}

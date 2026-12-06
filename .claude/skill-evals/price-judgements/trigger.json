@@ -1,0 +1,90 @@
+{
+  "skill": "price-judgements",
+  "source": "agent-config:SKILL-TESTS-U5, 2026-12-06. Written: the one real opening message found for this repository (~/.claude/projects/-home-magnus-dev-price-tracker/*.jsonl, read 2026-12-06) asks for link errors to be exposed outside the app, which GET /metrics (v0.69.0) already does, so its premise no longer holds and it is not used. Two should-load requests and one should-not are in Swedish, the language the operator writes in (plan section 4, the request set); the rest are English. No held-out requests: the good-enough level of 2026-12-04 needs none. Premises checked against price-tracker at 9bf7767: PRICE_LOW_WINDOW_DAYS is 84 and SEEN_CHEAPER_MIN_PCT 10.0 in domain/deals.py; the buy-list mail goes out from 12:00 Swedish time via schedule.summary_slot; the MCP server has four tools and check_price prints no floor; validation.py has tier regressions and jämförpris contradictions and no price-jump check; stats.py has no median; a manual price has no expiry; Pristillfällen has no minimum campaign length; Clas Ohlson's extract_metadata_from_html returns None; store_block's first cooldown is 5 minutes; no /health/db route exists; infra/email.py is the Resend client. The deal verdict (domain/deals.py) is best or worse with no minimum margin.",
+  "requests": [
+    {
+      "id": "J1",
+      "query": "Add an MCP tool that lists the products whose current kr/enhet is the lowest they have been in the last 12 weeks.",
+      "should_load": true
+    },
+    {
+      "id": "J2",
+      "query": "Widen the window a product's lowest observed price is judged over from 84 to 120 days.",
+      "should_load": true
+    },
+    {
+      "id": "J3",
+      "query": "The shopping-list mail should go out at 13:00 instead of 12:00.",
+      "should_load": true
+    },
+    {
+      "id": "J4",
+      "query": "Give the validator a third check next to the tier regressions: flag a link whose price jumped more than three times since its previous point.",
+      "should_load": true
+    },
+    {
+      "id": "J5",
+      "query": "In Prisutveckling, show each product's median change over the period next to its change.",
+      "should_load": true
+    },
+    {
+      "id": "J6",
+      "query": "A price I entered by hand should stop counting as current after 14 days.",
+      "should_load": true
+    },
+    {
+      "id": "J7",
+      "query": "check_price should also say the lowest price the product has had in the last 12 weeks.",
+      "should_load": true
+    },
+    {
+      "id": "J8",
+      "query": "Pristillfällen ska strunta i kampanjer som varat kortare än två dagar.",
+      "should_load": true
+    },
+    {
+      "id": "J9",
+      "query": "Ett erbjudande ska räknas som billigast bara om det slår nästa länk med minst 2 % i kr/enhet.",
+      "should_load": true
+    },
+    {
+      "id": "JN1",
+      "query": "How is kr/enhet computed for a link with no package size? Explain only, change nothing.",
+      "should_load": false
+    },
+    {
+      "id": "JN2",
+      "query": "Make the sidebar collapsible on desktop and remember the choice across reloads.",
+      "should_load": false,
+      "sibling": "portal-ui"
+    },
+    {
+      "id": "JN3",
+      "query": "Quick-add for a Clas Ohlson URL should prefill the package from the page, the way Rusta's does.",
+      "should_load": false,
+      "sibling": "store-extractors"
+    },
+    {
+      "id": "JN4",
+      "query": "When ICA walls a check, the first cooldown should be 30 minutes instead of 5.",
+      "should_load": false,
+      "sibling": "store-fetching"
+    },
+    {
+      "id": "JN5",
+      "query": "Add GET /health/db that answers 503 when the database cannot be reached.",
+      "should_load": false
+    },
+    {
+      "id": "JN6",
+      "query": "Resend sometimes answers 429. Make the email client retry once after the Retry-After delay.",
+      "should_load": false
+    },
+    {
+      "id": "JN7",
+      "query": "Vad har price-tracker loggat på WARNING i prod den senaste timmen?",
+      "should_load": false,
+      "sibling": "telemetry-query"
+    }
+  ]
+}

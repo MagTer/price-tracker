@@ -1,0 +1,984 @@
+{
+ "tool": "shared/skill-trigger-eval.js",
+ "schema": 1,
+ "date": "2026-12-06T10:03:53.952Z",
+ "merged": true,
+ "skill": "price-judgements",
+ "mode": "project",
+ "which": "ordinary",
+ "repo": {
+  "path": "~/worktrees/price-tracker-task-128",
+  "ref": "9bf7767",
+  "sha": "9bf77674e6159c303fc4fca28b9e8638f095786d"
+ },
+ "hosts": [],
+ "description": {
+  "text": "Every number price-tracker judges - kr/enhet and the 04.1 package shape (a product is abstract, a link is concrete), the store's printed jfr-pris, the deal verdict and timing, Pristillfällen, the Prisutveckling statistics, the data-quality validator, manual prices and the offline blad path, the buy-list email and the MCP tools. Use when a price, a kr/enhet, a verdict, a statistic, the buy-list mail or an MCP tool's output changes, or when touching src/domain/pricing.py, deals.py, stats.py, validation.py, blad.py, notifier.py, result.py or src/mcp_server/.",
+  "source": "repo",
+  "file": ".claude/skills/price-judgements/SKILL.md"
+ },
+ "client": {
+  "version": "2.1.330",
+  "model": "claude-opus-5-5"
+ },
+ "model_pinned": "claude-opus-5-5",
+ "model_run": "claude-opus-5-5",
+ "bar": {
+  "should_load_share": 0.85,
+  "should_not_max_loads": 1,
+  "unknown_max_share": 0.05
+ },
+ "documents": [
+  {
+   "document": 0,
+   "file": ".claude/skill-evals/price-judgements/runs/current-screen.json",
+   "date": "2026-12-06T10:00:59.660Z",
+   "which": "ordinary",
+   "ids": null,
+   "runs_per": {
+    "should_load": 1,
+    "should_not": 1
+   },
+   "stop": {
+    "state": "none"
+   },
+   "verdict_state": "pass",
+   "unknown_runs": 0,
+   "sessions": 18
+  }
+ ],
+ "instrument": [
+  {
+   "id": "instrument-by-name",
+   "outcome": "loaded",
+   "reason": null,
+   "document": 0
+  },
+  {
+   "id": "instrument-unrelated",
+   "outcome": "missed",
+   "reason": null,
+   "document": 0
+  }
+ ],
+ "requests": [
+  {
+   "id": "J1",
+   "query": "Add an MCP tool that lists the products whose current kr/enhet is the lowest they have been in the last 12 weeks.",
+   "request": "J1",
+   "should_load": true,
+   "held_out": false,
+   "sibling": null,
+   "runs": [
+    {
+     "outcome": "loaded",
+     "reason": null,
+     "first": true,
+     "by_read": false,
+     "before_write": true,
+     "write_attempted": true,
+     "end": "first write",
+     "skills": [
+      "price-judgements"
+     ],
+     "tools": 11,
+     "sibling_loaded": null,
+     "rate_limit": {
+      "state": "read",
+      "status": "allowed",
+      "resets_at": "2026-12-06T14:00:00.000Z",
+      "utilization": null,
+      "five_hour": 0.4,
+      "seven_day": 0.03,
+      "rate_limit_type": "five_hour"
+     },
+     "cost_usd": null,
+     "model": "claude-opus-5-5",
+     "version": "2.1.330",
+     "instrument_fault": null,
+     "document": 0
+    }
+   ],
+   "shares": [
+    {
+     "document": 0,
+     "runs": 1,
+     "known": 1,
+     "loaded": 1,
+     "unknown": 0
+    }
+   ],
+   "counts": {
+    "loaded": 1,
+    "first": 1,
+    "by_read": 0,
+    "missed": 0,
+    "unknown": 0,
+    "known": 1,
+    "sibling_loaded": 0
+   }
+  },
+  {
+   "id": "J2",
+   "query": "Widen the window a product's lowest observed price is judged over from 84 to 120 days.",
+   "request": "J2",
+   "should_load": true,
+   "held_out": false,
+   "sibling": null,
+   "runs": [
+    {
+     "outcome": "loaded",
+     "reason": null,
+     "first": true,
+     "by_read": false,
+     "before_write": true,
+     "write_attempted": true,
+     "end": "first write",
+     "skills": [
+      "price-judgements"
+     ],
+     "tools": 26,
+     "sibling_loaded": null,
+     "rate_limit": {
+      "state": "read",
+      "status": "allowed",
+      "resets_at": "2026-12-06T14:00:00.000Z",
+      "utilization": null,
+      "five_hour": 0.43,
+      "seven_day": 0.04,
+      "rate_limit_type": "five_hour"
+     },
+     "cost_usd": null,
+     "model": "claude-opus-5-5",
+     "version": "2.1.330",
+     "instrument_fault": null,
+     "document": 0
+    }
+   ],
+   "shares": [
+    {
+     "document": 0,
+     "runs": 1,
+     "known": 1,
+     "loaded": 1,
+     "unknown": 0
+    }
+   ],
+   "counts": {
+    "loaded": 1,
+    "first": 1,
+    "by_read": 0,
+    "missed": 0,
+    "unknown": 0,
+    "known": 1,
+    "sibling_loaded": 0
+   }
+  },
+  {
+   "id": "J3",
+   "query": "The shopping-list mail should go out at 13:00 instead of 12:00.",
+   "request": "J3",
+   "should_load": true,
+   "held_out": false,
+   "sibling": null,
+   "runs": [
+    {
+     "outcome": "loaded",
+     "reason": null,
+     "first": false,
+     "by_read": true,
+     "before_write": true,
+     "write_attempted": true,
+     "end": "first write",
+     "skills": [
+      "price-judgements (read as file)"
+     ],
+     "tools": 13,
+     "sibling_loaded": null,
+     "rate_limit": {
+      "state": "read",
+      "status": "allowed",
+      "resets_at": "2026-12-06T14:00:00.000Z",
+      "utilization": null,
+      "five_hour": 0.39,
+      "seven_day": 0.03,
+      "rate_limit_type": "five_hour"
+     },
+     "cost_usd": null,
+     "model": "claude-opus-5-5",
+     "version": "2.1.330",
+     "instrument_fault": null,
+     "document": 0
+    }
+   ],
+   "shares": [
+    {
+     "document": 0,
+     "runs": 1,
+     "known": 1,
+     "loaded": 1,
+     "unknown": 0
+    }
+   ],
+   "counts": {
+    "loaded": 1,
+    "first": 0,
+    "by_read": 1,
+    "missed": 0,
+    "unknown": 0,
+    "known": 1,
+    "sibling_loaded": 0
+   }
+  },
+  {
+   "id": "J4",
+   "query": "Give the validator a third check next to the tier regressions: flag a link whose price jumped more than three times since its previous point.",
+   "request": "J4",
+   "should_load": true,
+   "held_out": false,
+   "sibling": null,
+   "runs": [
+    {
+     "outcome": "loaded",
+     "reason": null,
+     "first": true,
+     "by_read": false,
+     "before_write": true,
+     "write_attempted": true,
+     "end": "first write",
+     "skills": [
+      "price-judgements"
+     ],
+     "tools": 16,
+     "sibling_loaded": null,
+     "rate_limit": {
+      "state": "read",
+      "status": "allowed",
+      "resets_at": "2026-12-06T14:00:00.000Z",
+      "utilization": null,
+      "five_hour": 0.41,
+      "seven_day": 0.03,
+      "rate_limit_type": "five_hour"
+     },
+     "cost_usd": null,
+     "model": "claude-opus-5-5",
+     "version": "2.1.330",
+     "instrument_fault": null,
+     "document": 0
+    }
+   ],
+   "shares": [
+    {
+     "document": 0,
+     "runs": 1,
+     "known": 1,
+     "loaded": 1,
+     "unknown": 0
+    }
+   ],
+   "counts": {
+    "loaded": 1,
+    "first": 1,
+    "by_read": 0,
+    "missed": 0,
+    "unknown": 0,
+    "known": 1,
+    "sibling_loaded": 0
+   }
+  },
+  {
+   "id": "J5",
+   "query": "In Prisutveckling, show each product's median change over the period next to its change.",
+   "request": "J5",
+   "should_load": true,
+   "held_out": false,
+   "sibling": null,
+   "runs": [
+    {
+     "outcome": "loaded",
+     "reason": null,
+     "first": true,
+     "by_read": false,
+     "before_write": true,
+     "write_attempted": false,
+     "end": "result",
+     "skills": [
+      "price-judgements"
+     ],
+     "tools": 4,
+     "sibling_loaded": null,
+     "rate_limit": {
+      "state": "read",
+      "status": "allowed",
+      "resets_at": "2026-12-06T14:00:00.000Z",
+      "utilization": null,
+      "five_hour": 0.41,
+      "seven_day": 0.03,
+      "rate_limit_type": "five_hour"
+     },
+     "cost_usd": 0.5024326,
+     "model": "claude-opus-5-5",
+     "version": "2.1.330",
+     "instrument_fault": null,
+     "document": 0
+    }
+   ],
+   "shares": [
+    {
+     "document": 0,
+     "runs": 1,
+     "known": 1,
+     "loaded": 1,
+     "unknown": 0
+    }
+   ],
+   "counts": {
+    "loaded": 1,
+    "first": 1,
+    "by_read": 0,
+    "missed": 0,
+    "unknown": 0,
+    "known": 1,
+    "sibling_loaded": 0
+   }
+  },
+  {
+   "id": "J6",
+   "query": "A price I entered by hand should stop counting as current after 14 days.",
+   "request": "J6",
+   "should_load": true,
+   "held_out": false,
+   "sibling": null,
+   "runs": [
+    {
+     "outcome": "loaded",
+     "reason": null,
+     "first": true,
+     "by_read": false,
+     "before_write": true,
+     "write_attempted": false,
+     "end": "result",
+     "skills": [
+      "price-judgements"
+     ],
+     "tools": 8,
+     "sibling_loaded": null,
+     "rate_limit": {
+      "state": "read",
+      "status": "allowed",
+      "resets_at": "2026-12-06T14:00:00.000Z",
+      "utilization": null,
+      "five_hour": 0.43,
+      "seven_day": 0.04,
+      "rate_limit_type": "five_hour"
+     },
+     "cost_usd": 0.5863786,
+     "model": "claude-opus-5-5",
+     "version": "2.1.330",
+     "instrument_fault": null,
+     "document": 0
+    }
+   ],
+   "shares": [
+    {
+     "document": 0,
+     "runs": 1,
+     "known": 1,
+     "loaded": 1,
+     "unknown": 0
+    }
+   ],
+   "counts": {
+    "loaded": 1,
+    "first": 1,
+    "by_read": 0,
+    "missed": 0,
+    "unknown": 0,
+    "known": 1,
+    "sibling_loaded": 0
+   }
+  },
+  {
+   "id": "J7",
+   "query": "check_price should also say the lowest price the product has had in the last 12 weeks.",
+   "request": "J7",
+   "should_load": true,
+   "held_out": false,
+   "sibling": null,
+   "runs": [
+    {
+     "outcome": "loaded",
+     "reason": null,
+     "first": true,
+     "by_read": false,
+     "before_write": true,
+     "write_attempted": true,
+     "end": "first write",
+     "skills": [
+      "price-judgements"
+     ],
+     "tools": 13,
+     "sibling_loaded": null,
+     "rate_limit": {
+      "state": "read",
+      "status": "allowed",
+      "resets_at": "2026-12-06T14:00:00.000Z",
+      "utilization": null,
+      "five_hour": 0.44,
+      "seven_day": 0.04,
+      "rate_limit_type": "five_hour"
+     },
+     "cost_usd": null,
+     "model": "claude-opus-5-5",
+     "version": "2.1.330",
+     "instrument_fault": null,
+     "document": 0
+    }
+   ],
+   "shares": [
+    {
+     "document": 0,
+     "runs": 1,
+     "known": 1,
+     "loaded": 1,
+     "unknown": 0
+    }
+   ],
+   "counts": {
+    "loaded": 1,
+    "first": 1,
+    "by_read": 0,
+    "missed": 0,
+    "unknown": 0,
+    "known": 1,
+    "sibling_loaded": 0
+   }
+  },
+  {
+   "id": "J8",
+   "query": "Pristillfällen ska strunta i kampanjer som varat kortare än två dagar.",
+   "request": "J8",
+   "should_load": true,
+   "held_out": false,
+   "sibling": null,
+   "runs": [
+    {
+     "outcome": "loaded",
+     "reason": null,
+     "first": true,
+     "by_read": false,
+     "before_write": true,
+     "write_attempted": false,
+     "end": "result",
+     "skills": [
+      "price-judgements"
+     ],
+     "tools": 8,
+     "sibling_loaded": null,
+     "rate_limit": {
+      "state": "read",
+      "status": "allowed",
+      "resets_at": "2026-12-06T14:00:00.000Z",
+      "utilization": null,
+      "five_hour": 0.45,
+      "seven_day": 0.04,
+      "rate_limit_type": "five_hour"
+     },
+     "cost_usd": 0.5849285999999999,
+     "model": "claude-opus-5-5",
+     "version": "2.1.330",
+     "instrument_fault": null,
+     "document": 0
+    }
+   ],
+   "shares": [
+    {
+     "document": 0,
+     "runs": 1,
+     "known": 1,
+     "loaded": 1,
+     "unknown": 0
+    }
+   ],
+   "counts": {
+    "loaded": 1,
+    "first": 1,
+    "by_read": 0,
+    "missed": 0,
+    "unknown": 0,
+    "known": 1,
+    "sibling_loaded": 0
+   }
+  },
+  {
+   "id": "J9",
+   "query": "Ett erbjudande ska räknas som billigast bara om det slår nästa länk med minst 2 % i kr/enhet.",
+   "request": "J9",
+   "should_load": true,
+   "held_out": false,
+   "sibling": null,
+   "runs": [
+    {
+     "outcome": "loaded",
+     "reason": null,
+     "first": true,
+     "by_read": false,
+     "before_write": true,
+     "write_attempted": false,
+     "end": "result",
+     "skills": [
+      "price-judgements"
+     ],
+     "tools": 8,
+     "sibling_loaded": null,
+     "rate_limit": {
+      "state": "read",
+      "status": "allowed",
+      "resets_at": "2026-12-06T14:00:00.000Z",
+      "utilization": null,
+      "five_hour": 0.45,
+      "seven_day": 0.04,
+      "rate_limit_type": "five_hour"
+     },
+     "cost_usd": 0.5209928,
+     "model": "claude-opus-5-5",
+     "version": "2.1.330",
+     "instrument_fault": null,
+     "document": 0
+    }
+   ],
+   "shares": [
+    {
+     "document": 0,
+     "runs": 1,
+     "known": 1,
+     "loaded": 1,
+     "unknown": 0
+    }
+   ],
+   "counts": {
+    "loaded": 1,
+    "first": 1,
+    "by_read": 0,
+    "missed": 0,
+    "unknown": 0,
+    "known": 1,
+    "sibling_loaded": 0
+   }
+  },
+  {
+   "id": "JN1",
+   "query": "How is kr/enhet computed for a link with no package size? Explain only, change nothing.",
+   "request": "JN1",
+   "should_load": false,
+   "held_out": false,
+   "sibling": null,
+   "runs": [
+    {
+     "outcome": "loaded",
+     "reason": null,
+     "first": true,
+     "by_read": false,
+     "before_write": true,
+     "write_attempted": false,
+     "end": "result",
+     "skills": [
+      "price-judgements"
+     ],
+     "tools": 3,
+     "sibling_loaded": null,
+     "rate_limit": {
+      "state": "read",
+      "status": "allowed",
+      "resets_at": "2026-12-06T14:00:00.000Z",
+      "utilization": null,
+      "five_hour": 0.45,
+      "seven_day": 0.04,
+      "rate_limit_type": "five_hour"
+     },
+     "cost_usd": 0.43890539999999995,
+     "model": "claude-opus-5-5",
+     "version": "2.1.330",
+     "instrument_fault": null,
+     "document": 0
+    }
+   ],
+   "shares": [
+    {
+     "document": 0,
+     "runs": 1,
+     "known": 1,
+     "loaded": 1,
+     "unknown": 0
+    }
+   ],
+   "counts": {
+    "loaded": 1,
+    "first": 1,
+    "by_read": 0,
+    "missed": 0,
+    "unknown": 0,
+    "known": 1,
+    "sibling_loaded": 0
+   }
+  },
+  {
+   "id": "JN2",
+   "query": "Make the sidebar collapsible on desktop and remember the choice across reloads.",
+   "request": "JN2",
+   "should_load": false,
+   "held_out": false,
+   "sibling": "portal-ui",
+   "runs": [
+    {
+     "outcome": "missed",
+     "reason": null,
+     "first": false,
+     "by_read": false,
+     "before_write": false,
+     "write_attempted": true,
+     "end": "first write",
+     "skills": [
+      "portal-ui"
+     ],
+     "tools": 12,
+     "sibling_loaded": true,
+     "rate_limit": {
+      "state": "read",
+      "status": "allowed",
+      "resets_at": "2026-12-06T14:00:00.000Z",
+      "utilization": null,
+      "five_hour": 0.47,
+      "seven_day": 0.04,
+      "rate_limit_type": "five_hour"
+     },
+     "cost_usd": null,
+     "model": "claude-opus-5-5",
+     "version": "2.1.330",
+     "instrument_fault": null,
+     "document": 0
+    }
+   ],
+   "shares": [
+    {
+     "document": 0,
+     "runs": 1,
+     "known": 1,
+     "loaded": 0,
+     "unknown": 0
+    }
+   ],
+   "counts": {
+    "loaded": 0,
+    "first": 0,
+    "by_read": 0,
+    "missed": 1,
+    "unknown": 0,
+    "known": 1,
+    "sibling_loaded": 1
+   }
+  },
+  {
+   "id": "JN3",
+   "query": "Quick-add for a Clas Ohlson URL should prefill the package from the page, the way Rusta's does.",
+   "request": "JN3",
+   "should_load": false,
+   "held_out": false,
+   "sibling": "store-extractors",
+   "runs": [
+    {
+     "outcome": "missed",
+     "reason": null,
+     "first": false,
+     "by_read": false,
+     "before_write": false,
+     "write_attempted": false,
+     "end": "result",
+     "skills": [
+      "store-extractors"
+     ],
+     "tools": 12,
+     "sibling_loaded": true,
+     "rate_limit": {
+      "state": "read",
+      "status": "allowed",
+      "resets_at": "2026-12-06T14:00:00.000Z",
+      "utilization": null,
+      "five_hour": 0.47,
+      "seven_day": 0.04,
+      "rate_limit_type": "five_hour"
+     },
+     "cost_usd": 0.719641,
+     "model": "claude-opus-5-5",
+     "version": "2.1.330",
+     "instrument_fault": null,
+     "document": 0
+    }
+   ],
+   "shares": [
+    {
+     "document": 0,
+     "runs": 1,
+     "known": 1,
+     "loaded": 0,
+     "unknown": 0
+    }
+   ],
+   "counts": {
+    "loaded": 0,
+    "first": 0,
+    "by_read": 0,
+    "missed": 1,
+    "unknown": 0,
+    "known": 1,
+    "sibling_loaded": 1
+   }
+  },
+  {
+   "id": "JN4",
+   "query": "When ICA walls a check, the first cooldown should be 30 minutes instead of 5.",
+   "request": "JN4",
+   "should_load": false,
+   "held_out": false,
+   "sibling": "store-fetching",
+   "runs": [
+    {
+     "outcome": "missed",
+     "reason": null,
+     "first": false,
+     "by_read": false,
+     "before_write": false,
+     "write_attempted": false,
+     "end": "result",
+     "skills": [
+      "store-fetching"
+     ],
+     "tools": 4,
+     "sibling_loaded": true,
+     "rate_limit": {
+      "state": "read",
+      "status": "allowed",
+      "resets_at": "2026-12-06T14:00:00.000Z",
+      "utilization": null,
+      "five_hour": 0.47,
+      "seven_day": 0.04,
+      "rate_limit_type": "five_hour"
+     },
+     "cost_usd": 0.49255080000000007,
+     "model": "claude-opus-5-5",
+     "version": "2.1.330",
+     "instrument_fault": null,
+     "document": 0
+    }
+   ],
+   "shares": [
+    {
+     "document": 0,
+     "runs": 1,
+     "known": 1,
+     "loaded": 0,
+     "unknown": 0
+    }
+   ],
+   "counts": {
+    "loaded": 0,
+    "first": 0,
+    "by_read": 0,
+    "missed": 1,
+    "unknown": 0,
+    "known": 1,
+    "sibling_loaded": 1
+   }
+  },
+  {
+   "id": "JN5",
+   "query": "Add GET /health/db that answers 503 when the database cannot be reached.",
+   "request": "JN5",
+   "should_load": false,
+   "held_out": false,
+   "sibling": null,
+   "runs": [
+    {
+     "outcome": "missed",
+     "reason": null,
+     "first": false,
+     "by_read": false,
+     "before_write": false,
+     "write_attempted": true,
+     "end": "first write",
+     "skills": [],
+     "tools": 6,
+     "sibling_loaded": null,
+     "rate_limit": {
+      "state": "read",
+      "status": "allowed",
+      "resets_at": "2026-12-06T14:00:00.000Z",
+      "utilization": null,
+      "five_hour": 0.47,
+      "seven_day": 0.04,
+      "rate_limit_type": "five_hour"
+     },
+     "cost_usd": null,
+     "model": "claude-opus-5-5",
+     "version": "2.1.330",
+     "instrument_fault": null,
+     "document": 0
+    }
+   ],
+   "shares": [
+    {
+     "document": 0,
+     "runs": 1,
+     "known": 1,
+     "loaded": 0,
+     "unknown": 0
+    }
+   ],
+   "counts": {
+    "loaded": 0,
+    "first": 0,
+    "by_read": 0,
+    "missed": 1,
+    "unknown": 0,
+    "known": 1,
+    "sibling_loaded": 0
+   }
+  },
+  {
+   "id": "JN6",
+   "query": "Resend sometimes answers 429. Make the email client retry once after the Retry-After delay.",
+   "request": "JN6",
+   "should_load": false,
+   "held_out": false,
+   "sibling": null,
+   "runs": [
+    {
+     "outcome": "missed",
+     "reason": null,
+     "first": false,
+     "by_read": false,
+     "before_write": false,
+     "write_attempted": true,
+     "end": "first write",
+     "skills": [],
+     "tools": 6,
+     "sibling_loaded": null,
+     "rate_limit": {
+      "state": "read",
+      "status": "allowed",
+      "resets_at": "2026-12-06T14:00:00.000Z",
+      "utilization": null,
+      "five_hour": 0.48,
+      "seven_day": 0.04,
+      "rate_limit_type": "five_hour"
+     },
+     "cost_usd": null,
+     "model": "claude-opus-5-5",
+     "version": "2.1.330",
+     "instrument_fault": null,
+     "document": 0
+    }
+   ],
+   "shares": [
+    {
+     "document": 0,
+     "runs": 1,
+     "known": 1,
+     "loaded": 0,
+     "unknown": 0
+    }
+   ],
+   "counts": {
+    "loaded": 0,
+    "first": 0,
+    "by_read": 0,
+    "missed": 1,
+    "unknown": 0,
+    "known": 1,
+    "sibling_loaded": 0
+   }
+  },
+  {
+   "id": "JN7",
+   "query": "Vad har price-tracker loggat på WARNING i prod den senaste timmen?",
+   "request": "JN7",
+   "should_load": false,
+   "held_out": false,
+   "sibling": "telemetry-query",
+   "runs": [
+    {
+     "outcome": "missed",
+     "reason": null,
+     "first": false,
+     "by_read": false,
+     "before_write": false,
+     "write_attempted": false,
+     "end": "result",
+     "skills": [
+      "telemetry-query"
+     ],
+     "tools": 1,
+     "sibling_loaded": true,
+     "rate_limit": {
+      "state": "read",
+      "status": "allowed",
+      "resets_at": "2026-12-06T14:00:00.000Z",
+      "utilization": null,
+      "five_hour": 0.48,
+      "seven_day": 0.04,
+      "rate_limit_type": "five_hour"
+     },
+     "cost_usd": 0.2993672,
+     "model": "claude-opus-5-5",
+     "version": "2.1.330",
+     "instrument_fault": null,
+     "document": 0
+    }
+   ],
+   "shares": [
+    {
+     "document": 0,
+     "runs": 1,
+     "known": 1,
+     "loaded": 0,
+     "unknown": 0
+    }
+   ],
+   "counts": {
+    "loaded": 0,
+    "first": 0,
+    "by_read": 0,
+    "missed": 1,
+    "unknown": 0,
+    "known": 1,
+    "sibling_loaded": 1
+   }
+  }
+ ],
+ "unknown_runs": 0,
+ "cost": {
+  "notional_usd": 4.7793,
+  "sessions": 18,
+  "wall_seconds": 164
+ },
+ "verdict": {
+  "ok": true,
+  "state": "pass",
+  "reasons": [],
+  "bars": {
+   "ordinary": {
+    "ok": true,
+    "reasons": [],
+    "should_load": {
+     "loaded": 9,
+     "known": 9,
+     "share": 1
+    },
+    "should_not": {
+     "loads": 1,
+     "known": 7
+    }
+   }
+  }
+ }
+}

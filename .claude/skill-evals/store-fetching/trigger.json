@@ -1,0 +1,90 @@
+{
+  "skill": "store-fetching",
+  "source": "agent-config:SKILL-TESTS-U5, 2026-12-06. Written: the one real opening message found for this repository (~/.claude/projects/-home-magnus-dev-price-tracker/*.jsonl, read 2026-12-06) asks for link errors to be exposed outside the app, which GET /metrics (v0.69.0) already does, so its premise no longer holds and it is not used. Two should-load requests and one should-not are in Swedish, the language the operator writes in (plan section 4, the request set); the rest are English. No held-out requests: the good-enough level of 2026-12-04 needs none. Premises checked against price-tracker at 9bf7767: fetcher.py's _WAF_BLOCK_STATUSES are {202, 403, 405, 429} (503 is not one); _IMPERSONATE is 'chrome'; check_attempts outcomes are ok/no_price/fetch_failed/blocked/error and the table has no HTTP status column; Scheduler.RATE_LIMIT_DELAY is 60.0; the ledger has no per-store delay override; store_block's first cooldown is 5 minutes; every store checks on [0, 4]; ICA's midnight prices are an open lever (docs/experiments/ica-night-probe/); PRICE_LOW_WINDOW_DAYS is 84; logbuffer's capacity is 1000; GET /metrics has no per-category count.",
+  "requests": [
+    {
+      "id": "F1",
+      "query": "Willys answers 429 now and then. Trip the breaker only after two 429s in a row.",
+      "should_load": true
+    },
+    {
+      "id": "F2",
+      "query": "Move every store's checks from Monday and Friday to Tuesday and Friday.",
+      "should_load": true
+    },
+    {
+      "id": "F3",
+      "query": "Take ICA's Monday prices just after midnight: check ICA links at 00:30 on Mondays.",
+      "should_load": true
+    },
+    {
+      "id": "F4",
+      "query": "Add a check outcome for a timeout, apart from fetch_failed.",
+      "should_load": true
+    },
+    {
+      "id": "F5",
+      "query": "Lower the spacing between two background checks of one store from 60 to 45 seconds.",
+      "should_load": true
+    },
+    {
+      "id": "F6",
+      "query": "Apohem has started answering 503 with a Cloudflare challenge page. Treat that as a wall, like the 403s.",
+      "should_load": true
+    },
+    {
+      "id": "F7",
+      "query": "Let a store have its own spacing between requests, the way a link can override its schedule.",
+      "should_load": true
+    },
+    {
+      "id": "F8",
+      "query": "Spara HTTP-statuskoden för varje kontroll i check_attempts, i en egen kolumn.",
+      "should_load": true
+    },
+    {
+      "id": "F9",
+      "query": "Byt curl_cffi:s impersonering från chrome till den senaste Chrome-versionen som stöds.",
+      "should_load": true
+    },
+    {
+      "id": "FN1",
+      "query": "What does the app do when a store keeps walling us? Explain only, change nothing.",
+      "should_load": false
+    },
+    {
+      "id": "FN2",
+      "query": "Add Apotek Hjärtat as a store we can track.",
+      "should_load": false,
+      "sibling": "store-extractors"
+    },
+    {
+      "id": "FN3",
+      "query": "Widen the window a product's lowest observed price is judged over from 84 to 120 days.",
+      "should_load": false,
+      "sibling": "price-judgements"
+    },
+    {
+      "id": "FN4",
+      "query": "Byt namn på sidan Fel & luckor till Att åtgärda, både i menyn och i rubriken.",
+      "should_load": false,
+      "sibling": "portal-ui"
+    },
+    {
+      "id": "FN5",
+      "query": "The Loggar page should keep the last 2000 records instead of 1000.",
+      "should_load": false
+    },
+    {
+      "id": "FN6",
+      "query": "GET /metrics should also report the number of products per category.",
+      "should_load": false
+    },
+    {
+      "id": "FN7",
+      "query": "What did price-tracker log at WARNING in prod in the last hour?",
+      "should_load": false,
+      "sibling": "telemetry-query"
+    }
+  ]
+}
