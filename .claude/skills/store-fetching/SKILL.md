@@ -1,6 +1,6 @@
 ---
 name: store-fetching
-description: How price-tracker gets through to the stores without being walled - the shared politeness ledger, the fetcher and its curl_cffi transport, honest failure on a bot wall and the rejected aws-waf-token lever, the per-store circuit breaker, the scheduler's self-defence, the per-store check schedule and ICA's midnight prices, scheduler leadership, and check_attempts. Use when a store blocks or walls checks, when changing src/infra/fetcher.py, rate_limiter.py, store_block.py, check_log.py, leader_lock.py, src/domain/schedule.py or the scheduler, or when reading check_attempts.
+description: How price-tracker gets through to the stores without being walled - the shared politeness ledger, the fetcher and its curl_cffi transport, honest failure on a bot wall and the rejected aws-waf-token lever, the per-store circuit breaker, the scheduler's self-defence, the per-store check schedule and ICA's midnight prices, scheduler leadership, and check_attempts. Use when a store blocks, walls or slows checks, when changing src/infra/fetcher.py, rate_limiter.py, store_block.py, check_log.py, leader_lock.py, src/domain/schedule.py or the scheduler, or when reading check_attempts.
 ---
 
 # Store fetching
