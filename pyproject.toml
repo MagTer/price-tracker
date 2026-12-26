@@ -20,14 +20,16 @@ dependencies = [
     # in the image; httpx stays regardless (OpenRouter, Resend, and the fallback path).
     "curl-cffi (>=0.15,<0.16)",
     "pydantic (>=2.7,<3.0)",
-    "fastapi (>=0.111,<0.112)",
-    "uvicorn[standard] (>=0.30,<0.31)",
-    "fastmcp (>=2.0,<3.0)",
-    # Verifies Cloudflare Access's JWT (api/cf_access.py). Already in the lock as
-    # authlib's dependency (via fastmcp) at the version this range admits, so declaring
-    # it adds no code to the image: it only stops the auth path from resting on a
-    # transitive install that a fastmcp upgrade could drop.
-    "joserfc (>=1.7,<2.0)",
+    "fastapi (>=0.168,<0.169)",
+    # POST /import takes an UploadFile. FastAPI stopped depending on the parser, so it
+    # is declared here rather than left to reach the image through fastmcp's tree.
+    "python-multipart (>=0.0.26,<0.1)",
+    "uvicorn[standard] (>=0.58,<0.59)",
+    "fastmcp (>=3.4,<4.0)",
+    # Verifies Cloudflare Access's JWT (api/cf_access.py). Already in the lock through
+    # fastmcp's tree, so declaring it adds no code to the image: it only stops the auth
+    # path from resting on a transitive install that a fastmcp upgrade could drop.
+    "joserfc (>=1.7.6,<2.0)",
 ]
 
 [tool.poetry]
@@ -39,8 +41,8 @@ packages = [
 ]
 
 [tool.poetry.group.dev.dependencies]
-pytest = "^8.2"
-pytest-asyncio = "^0.23"
+pytest = "^9.0.3"
+pytest-asyncio = "^1.4"
 ruff = "0.14.4"
 
 # Ruff config inherited from the source repo (ai-agent-platform/services/agent),
@@ -71,6 +73,7 @@ max-complexity = 18
 
 [tool.pytest.ini_options]
 asyncio_mode = "auto"
+asyncio_default_fixture_loop_scope = "function"
 testpaths = ["tests"]
 markers = [
     "integration: needs a real Postgres (see tests/conftest.py). Skips cleanly when none is reachable; select with -m integration, exclude with -m 'not integration'.",

@@ -76,7 +76,11 @@ async def lifespan(app: FastAPI):
 
 
 def create_app() -> FastAPI:
-    app = FastAPI(title="Price Tracker", lifespan=lifespan)
+    # strict_content_type=False: a JSON body sent without a Content-Type header is read, as
+    # it was before FastAPI 0.132 made refusing it the default. Kept by the dependency
+    # upgrade of 2026-12-26, which changed no behaviour it did not have to; turning the
+    # check on is its own decision.
+    app = FastAPI(title="Price Tracker", lifespan=lifespan, strict_content_type=False)
 
     # Old bookmark compatibility: the UI lived under /admin until 2026-07-13
     # (holdover from the source platform where OpenWebUI owned "/").

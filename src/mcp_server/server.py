@@ -13,7 +13,9 @@ exactly this path (per-router forwardAuth bypass, D-29 — supersedes the
 
 from __future__ import annotations
 
+import inspect
 import logging
+from collections.abc import Callable
 from decimal import Decimal
 
 from fastmcp import FastMCP
@@ -27,6 +29,16 @@ logger = logging.getLogger(__name__)
 mcp = FastMCP("Price Tracker")
 
 
+def _tool(fn: Callable) -> Callable:
+    """Register `fn` with its WHOLE docstring as the description agents read.
+
+    Left to itself FastMCP 3 keeps only the text above `Args:`, which drops what each tool
+    says it returns (find_deals' "no cap", for one).
+    """
+    mcp.tool(description=inspect.getdoc(fn))(fn)
+    return fn
+
+
 def _get_service() -> PriceTrackerService:
     return PriceTrackerService(async_session_factory)
 
@@ -37,7 +49,7 @@ def _fmt_price(val: Decimal | float | None) -> str:
     return f"{float(val):.2f} kr"
 
 
-@mcp.tool()
+@_tool
 async def check_price(product_name: str) -> str:
     """Report the last OBSERVED price for a product on every tracked store listing.
 
@@ -97,7 +109,7 @@ async def check_price(product_name: str) -> str:
     return "\n".join(lines)
 
 
-@mcp.tool()
+@_tool
 async def find_deals(store_type: str | None = None) -> str:
     """Find current offers, each with the tracker's own two judgements.
 
@@ -174,7 +186,7 @@ async def find_deals(store_type: str | None = None) -> str:
     return "\n".join(lines)
 
 
-@mcp.tool()
+@_tool
 async def compare_stores(product_name: str) -> str:
     """Compare every tracked package of a product, ranked cheapest per unit.
 
@@ -256,7 +268,7 @@ async def compare_stores(product_name: str) -> str:
     return "\n".join(lines)
 
 
-@mcp.tool()
+@_tool
 async def list_products() -> str:
     """List all tracked products in the inventory.
 

@@ -5,12 +5,15 @@ function that serves this file's JWKS. Every refusal is asserted through the REA
 chain (no dependency overrides), because the chain is what is being tested.
 """
 
+import base64
+import hashlib
+import hmac
 import time
 
 import pytest
 from fastapi.testclient import TestClient
 from joserfc import jwt
-from joserfc.jwk import KeySet, OctKey, RSAKey
+from joserfc.jwk import KeySet, RSAKey
 
 import api.auth
 from api.app import create_app
@@ -39,7 +42,7 @@ def jwks(*keys: RSAKey) -> dict:
 
 def token(
     *,
-    key: RSAKey | OctKey = SIGNING_KEY,
+    key: RSAKey = SIGNING_KEY,
     alg: str = "RS256",
     kid: str = "k1",
     **overrides,
@@ -165,9 +168,15 @@ class TestRefused:
         assert get(client, token(key=ROTATED_KEY, kid="k2")).status_code == 403
 
     def test_hs256_with_the_public_key_as_secret(self, client):
+        # Forged by hand: joserfc itself refuses to build an HMAC key from a PEM, and a
+        # forger does not ask it to.
+        claims = token().split(".")[1]
+        header = base64.urlsafe_b64encode(b'{"alg":"HS256","kid":"k1"}').rstrip(b"=").decode()
+        signing_input = f"{header}.{claims}"
         public_pem = SIGNING_KEY.as_pem(private=False)
-        hmac_key = OctKey.import_key(public_pem)
-        assert get(client, token(key=hmac_key, alg="HS256")).status_code == 403
+        digest = hmac.new(public_pem, signing_input.encode(), hashlib.sha256).digest()
+        signature = base64.urlsafe_b64encode(digest).rstrip(b"=").decode()
+        assert get(client, f"{signing_input}.{signature}").status_code == 403
 
     def test_alg_none(self, client):
         good = token()

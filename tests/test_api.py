@@ -2623,3 +2623,10 @@ class TestBladCandidatesCarryNotableLinks:
         assert links[0]["store_name"] == "Willys"
         assert links[0]["package_size"] == "20-pack"
         assert links[0]["price_sek"] == pytest.approx(137.45)
+
+
+def test_json_body_without_content_type_is_still_read(client, mock_service):
+    """FastAPI 0.132 refuses such a body by default; the app keeps reading it (api/app.py)."""
+    r = client.post("/products", content=b'{"name": "Mjolk", "unit": "st"}')
+    assert "content-type" not in r.request.headers
+    assert r.status_code == 201, r.text

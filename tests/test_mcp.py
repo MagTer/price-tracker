@@ -1,8 +1,13 @@
 """Tests for MCP server tools and bearer-token auth."""
 
+import json
 from datetime import UTC, datetime
 from unittest.mock import AsyncMock, MagicMock, patch
 
+import httpx
+from fastapi import FastAPI
+
+import mcp_server.server as server_mod
 from mcp_server.auth import BearerTokenMiddleware
 from mcp_server.server import check_price, compare_stores, find_deals, list_products
 
@@ -184,7 +189,7 @@ class TestMcpTools:
         )
         mock_get_svc.return_value = mock_service
 
-        result = await check_price.fn("omega-3")
+        result = await check_price("omega-3")
         assert "Apotea Omega-3" in result
         assert "149.00 kr" in result
 
@@ -200,7 +205,7 @@ class TestMcpTools:
         )
         mock_get_svc.return_value = mock_service
 
-        result = await check_price.fn("lambi")
+        result = await check_price("lambi")
         assert "i lager" in result
         assert "slut i lager" not in result
 
@@ -229,7 +234,7 @@ class TestMcpTools:
         )
         mock_get_svc.return_value = mock_service
 
-        result = await check_price.fn("lambi")
+        result = await check_price("lambi")
         assert "139.90 kr" in result
         assert "59.90 kr" in result
         assert "24-pack" in result
@@ -241,7 +246,7 @@ class TestMcpTools:
         mock_service.get_products = AsyncMock(return_value=[])
         mock_get_svc.return_value = mock_service
 
-        result = await check_price.fn("nonexistent")
+        result = await check_price("nonexistent")
         assert "Inga produkter" in result
 
     @patch("mcp_server.server._get_service")
@@ -260,7 +265,7 @@ class TestMcpTools:
         )
         mock_get_svc.return_value = mock_service
 
-        result = await find_deals.fn("grocery")
+        result = await find_deals("grocery")
         assert "Mjolk" in result
         assert "10.00 kr" in result
 
@@ -291,7 +296,7 @@ class TestMcpTools:
         )
         mock_get_svc.return_value = mock_service
 
-        result = await find_deals.fn("grocery")
+        result = await find_deals("grocery")
         assert "finns inte i butikens veckoblad — kan gälla endast e-handeln" in result
 
     @patch("mcp_server.server._get_service")
@@ -312,7 +317,7 @@ class TestMcpTools:
         )
         mock_get_svc.return_value = mock_service
 
-        result = await find_deals.fn("grocery")
+        result = await find_deals("grocery")
         assert "e-handeln" not in result
 
     @patch("mcp_server.server._get_service")
@@ -325,7 +330,7 @@ class TestMcpTools:
         mock_service.get_links_for_product = AsyncMock(return_value=LAMBI_LINKS)
         mock_get_svc.return_value = mock_service
 
-        result = await compare_stores.fn("lambi")
+        result = await compare_stores("lambi")
         rows = [ln for ln in result.splitlines() if ln.startswith("| ") and " kr" in ln]
 
         # One row per LINK — three links, three rows (not one row per store).
@@ -368,7 +373,7 @@ class TestMcpTools:
         mock_service.get_links_for_product = AsyncMock(return_value=LAMBI_LINKS)
         mock_get_svc.return_value = mock_service
 
-        result = await compare_stores.fn("lambi")
+        result = await compare_stores("lambi")
         rows = [ln for ln in result.splitlines() if ln.startswith("| ") and " kr" in ln]
 
         # The un-priced link sorts last (the service put it there) and says what is wrong.
@@ -388,7 +393,7 @@ class TestMcpTools:
         mock_service.get_links_for_product = AsyncMock(return_value=links)
         mock_get_svc.return_value = mock_service
 
-        result = await compare_stores.fn("lambi")
+        result = await compare_stores("lambi")
         rows = [ln for ln in result.splitlines() if ln.startswith("| ") and " kr" in ln]
 
         assert rows[0].startswith("| Willys (pausad) |")
@@ -427,7 +432,7 @@ class TestMcpTools:
         )
         mock_get_svc.return_value = mock_service
 
-        result = await compare_stores.fn("lambi")
+        result = await compare_stores("lambi")
         rows = [ln for ln in result.splitlines() if ln.startswith("| Willys")]
 
         assert len(rows) == 2
@@ -440,7 +445,7 @@ class TestMcpTools:
         mock_service.get_products = AsyncMock(return_value=[])
         mock_get_svc.return_value = mock_service
 
-        result = await compare_stores.fn("nonexistent")
+        result = await compare_stores("nonexistent")
         assert "Inga produkter" in result
 
     @patch("mcp_server.server._get_service")
@@ -461,7 +466,7 @@ class TestMcpTools:
         mock_service.get_store_names_by_product = AsyncMock(return_value={"p1": ["ICA", "Willys"]})
         mock_get_svc.return_value = mock_service
 
-        result = await list_products.fn()
+        result = await list_products()
         assert "Toalettpapper" in result
         assert "ICA, Willys" in result
         assert "Ej länkad" not in result
@@ -480,7 +485,7 @@ class TestMcpTools:
         mock_service.get_store_names_by_product = AsyncMock(return_value={"p1": ["Willys"]})
         mock_get_svc.return_value = mock_service
 
-        result = await list_products.fn()
+        result = await list_products()
         lines = {ln.split("**")[1]: ln for ln in result.splitlines() if ln.startswith("- **")}
         assert "Willys" in lines["Toalettpapper"]
         assert "Ej länkad" not in lines["Toalettpapper"]
@@ -489,7 +494,7 @@ class TestMcpTools:
     async def test_check_price_docstring_says_history_only(self):
         """The docstring IS the tool description agents read — it must not imply a live
         fetch happens."""
-        doc = check_price.fn.__doc__ or ""
+        doc = check_price.__doc__ or ""
         assert "OBSERVED" in doc
         assert "history" in doc
         assert "does NOT trigger a live fetch" in doc
@@ -520,12 +525,71 @@ class TestFailClosed:
 
     async def test_get_mcp_app_always_wraps(self):
         """get_mcp_app never returns an unwrapped app, even without a token."""
-        from unittest.mock import patch as _patch
-
-        import mcp_server.server as server_mod
-
-        with _patch.object(server_mod, "MCP_BEARER_TOKEN", ""):
+        with patch.object(server_mod, "MCP_BEARER_TOKEN", ""):
             wrapped, http_app = server_mod.get_mcp_app()
 
         assert isinstance(wrapped, BearerTokenMiddleware)
         assert wrapped.token == ""
+
+
+class TestServedEndpoint:
+    """The mounted app as an agent meets it: bearer gate, handshake, tool contract."""
+
+    HEADERS = {"Accept": "application/json, text/event-stream"}
+    INITIALIZE = {
+        "jsonrpc": "2.0",
+        "id": 1,
+        "method": "initialize",
+        "params": {
+            "protocolVersion": "2025-06-18",
+            "capabilities": {},
+            "clientInfo": {"name": "test", "version": "0"},
+        },
+    }
+
+    @staticmethod
+    def _result(response):
+        data = [line[5:] for line in response.text.splitlines() if line.startswith("data:")]
+        return json.loads(data[-1])["result"]
+
+    async def test_initialize_and_tool_list_need_the_token(self, monkeypatch):
+        monkeypatch.setattr(server_mod, "MCP_BEARER_TOKEN", "test-token")
+        wrapped, http_app = server_mod.get_mcp_app()
+        app = FastAPI()
+        app.mount("/mcp", wrapped)
+        auth = {**self.HEADERS, "Authorization": "Bearer test-token"}
+
+        async with http_app.lifespan(http_app):
+            async with httpx.AsyncClient(
+                transport=httpx.ASGITransport(app=app), base_url="http://price.example.org"
+            ) as client:
+                refused = await client.post("/mcp/", json=self.INITIALIZE, headers=self.HEADERS)
+                assert refused.status_code == 401
+
+                started = await client.post("/mcp/", json=self.INITIALIZE, headers=auth)
+                assert started.status_code == 200
+                assert self._result(started)["serverInfo"]["name"] == "Price Tracker"
+
+                session = {**auth, "mcp-session-id": started.headers["mcp-session-id"]}
+                await client.post(
+                    "/mcp/",
+                    json={"jsonrpc": "2.0", "method": "notifications/initialized"},
+                    headers=session,
+                )
+                listed = await client.post(
+                    "/mcp/",
+                    json={"jsonrpc": "2.0", "id": 2, "method": "tools/list"},
+                    headers=session,
+                )
+
+        tools = {tool["name"]: tool for tool in self._result(listed)["tools"]}
+        assert {name: sorted(t["inputSchema"]["properties"]) for name, t in tools.items()} == {
+            "check_price": ["product_name"],
+            "compare_stores": ["product_name"],
+            "find_deals": ["store_type"],
+            "list_products": [],
+        }
+        assert tools["check_price"]["inputSchema"]["required"] == ["product_name"]
+        assert "required" not in tools["find_deals"]["inputSchema"]
+        # The whole docstring is served, "Returns:" included.
+        assert all("Returns:" in tool["description"] for tool in tools.values())
