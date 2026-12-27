@@ -5,9 +5,9 @@ updates:
     schedule:
       interval: monthly
     # One pull request per run for the version updates of all actions, so a person merges one
-    # instead of one per action. A person merges it: no workflow here merges a pull request, and a
-    # green lint-test shows only that the actions ci.yml uses still run. No check on the pull
-    # request runs the new pins of docker/setup-buildx-action, docker/login-action,
+    # instead of one per action. A person merges it: ci.yml's merging job takes only Python bumps
+    # (docs/decisions/002), never an action pin, and a green lint-test shows only that the actions
+    # ci.yml uses still run. No check on the pull request runs the new pins of docker/setup-buildx-action, docker/login-action,
     # docker/metadata-action and docker/build-push-action, used by release.yml, which runs on a
     # version tag and whose job holds packages: write; or of actions/setup-node and
     # anthropics/claude-code-action in agent-review.yml, which runs as the default branch has it

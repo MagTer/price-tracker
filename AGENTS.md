@@ -65,6 +65,11 @@ throwaway container from the Status paragraph above and point the suite at it:
 has failed in a full run and passed in isolation (observed 2026-10-19 and 2026-10-31) —
 rerun it alone before treating it as a regression.
 
+A Dependabot patch or minor of `poetry.lock` merges itself (`ci.yml`'s `automerge`,
+`price-tracker:ADR-002`). **Adding a dependency includes deciding whether it goes on
+`automerge_hold` in `.agent-config.json`**: a package the tests never exercise that is left off
+merges its later bumps unseen, and nothing fails.
+
 ## Technology Stack
 
 Changing a stack component is a real decision — discuss it first. Everything below is what the code actually uses.

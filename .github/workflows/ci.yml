@@ -92,3 +92,107 @@ jobs:
             echo "::error::Integration tests were skipped — Postgres was not reachable in CI."
             exit 1
           fi
+
+  # A Dependabot patch or minor of poetry.lock merges itself once lint-test is green, and review
+  # still decides (docs/decisions/002-dependabot-security-updates-merge-themselves.md). Two jobs,
+  # because an arming outlives the push it was made for: `disarm` takes it away at once on every
+  # push to a Dependabot pull request, and `automerge` arms again only what passes.
+  # tests/test_automerge_job.py runs both.
+  disarm:
+    name: Disarm auto-merge
+    if: github.event_name == 'pull_request' && github.event.pull_request.user.login == 'dependabot[bot]'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      pull-requests: write
+    steps:
+      - name: Disarm an earlier arming
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR_URL: ${{ github.event.pull_request.html_url }}
+        run: |
+          set -euo pipefail
+          # The hold() of `automerge` disarms the same way; change the two together.
+          armed() { gh pr view "$PR_URL" --json autoMergeRequest --jq '.autoMergeRequest != null'; }
+          # Anything but a clear "false", an unreadable answer included, is disarmed.
+          if [ "$(armed)" = "false" ]; then echo "auto-merge is not armed"; exit 0; fi
+          gh pr merge --disable-auto "$PR_URL"
+          [ "$(armed)" = "false" ] || { echo "::error::auto-merge may still be armed"; exit 1; }
+          echo "auto-merge disarmed"
+
+  automerge:
+    name: Merge a Dependabot update
+    needs: [disarm, lint-test]
+    # The branch prefix keeps an action pin out before any action runs: a pull_request run uses
+    # the pull request's own copy of this file, so on a pin pull request the steps below would
+    # run the unapproved action with the write token, and the ecosystem check comes too late.
+    if: github.event_name == 'pull_request' && github.event.pull_request.user.login == 'dependabot[bot]' && github.actor == 'dependabot[bot]' && startsWith(github.head_ref, 'dependabot/pip/')
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      pull-requests: write
+    steps:
+      - id: meta
+        uses: dependabot/fetch-metadata@25dd0e34f4fe68f24cc83900b1fe3fe149efef98 # v3.1.0
+
+      # The pull request's merge commit and its two parents: main as it was at this event,
+      # and the head. Nothing from it is installed or run here: it is only read.
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          fetch-depth: 2
+          persist-credentials: false
+
+      - name: Merge on green, or say why not
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR_URL: ${{ github.event.pull_request.html_url }}
+          REPO: ${{ github.repository }}
+          DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+          ECOSYSTEM: ${{ steps.meta.outputs.package-ecosystem }}
+          UPDATE_TYPE: ${{ steps.meta.outputs.update-type }}
+          NAMES: ${{ steps.meta.outputs.dependency-names }}
+          DIRECTORY: ${{ steps.meta.outputs.directory }}
+        run: |
+          set -euo pipefail
+          # A hold disarms too: "Re-run job" on this job alone does not run `disarm` again, and
+          # an arming from the earlier run would stand. The same steps as in `disarm`.
+          armed() { gh pr view "$PR_URL" --json autoMergeRequest --jq '.autoMergeRequest != null'; }
+          hold() {
+            echo "waits for a person: $1"
+            if [ "$(armed)" != "false" ]; then
+              gh pr merge --disable-auto "$PR_URL"
+              [ "$(armed)" = "false" ] || { echo "::error::auto-merge may still be armed"; exit 1; }
+              echo "auto-merge disarmed"
+            fi
+            exit 0
+          }
+          [ "$ECOSYSTEM" = "pip" ] || hold "ecosystem '${ECOSYSTEM:-unknown}'"
+          case "$UPDATE_TYPE" in
+            version-update:semver-patch | version-update:semver-minor) ;;
+            *) hold "update type '${UPDATE_TYPE:-unknown}'" ;;
+          esac
+          [ "$DIRECTORY" = "/" ] || hold "directory '${DIRECTORY:-unknown}'"
+          [ -n "$NAMES" ] || hold "no dependency names"
+          [ "$(git rev-parse HEAD^2)" = "$HEAD_SHA" ] || hold "the checkout is not the merge of this head"
+          files=$(git diff --name-only --no-renames HEAD^1 HEAD) || hold "the change cannot be listed"
+          [ "$files" = "poetry.lock" ] || hold "it changes more than poetry.lock, or not that"
+
+          # The judge, the old lockfile and pyproject.toml are the base commit's.
+          tmp=$(mktemp -d)
+          git show HEAD^1:.github/scripts/automerge_judge.py > "$tmp/judge.py" || hold "no judge in the base"
+          git show HEAD^1:poetry.lock > "$tmp/base.lock" || hold "the base lockfile is unreadable"
+          git show HEAD:poetry.lock > "$tmp/head.lock" || hold "the merged lockfile is unreadable"
+          git show HEAD^1:pyproject.toml > "$tmp/pyproject.toml" || hold "pyproject.toml is unreadable"
+          # The hold list is the default branch's as it is now: no pull request widens its own,
+          # and a re-run, which keeps the event's old merge commit, does not read an old one.
+          gh api -H 'Accept: application/vnd.github.raw+json' \
+            "repos/$REPO/contents/.agent-config.json?ref=$DEFAULT_BRANCH" > "$tmp/config" \
+            || hold "no readable .agent-config.json"
+
+          verdict=$(python3 -I "$tmp/judge.py" "$tmp/base.lock" "$tmp/head.lock" \
+            "$tmp/pyproject.toml" "$tmp/config") || hold "the judge failed"
+          [ "$verdict" = "arm" ] || hold "${verdict:-the judge said nothing}"
+
+          gh pr merge --auto --merge --match-head-commit "$HEAD_SHA" "$PR_URL"
+          echo "armed: merges when the required checks are green"
