@@ -52,7 +52,7 @@ other clients at `.agents/skills/`), loaded when the task matches its descriptio
 
 ## Verification
 
-Run before and after every change; CI runs the same three on every push:
+Run before and after every change; CI runs the same three on every pull request and on every push to `main`:
 
 ```bash
 poetry run ruff check src tests && poetry run ruff format --check src tests && poetry run pytest -q
@@ -93,7 +93,7 @@ Changing a stack component is a real decision — discuss it first. Everything b
 
 - **Lint/format:** ruff 0.14.4 (config inherited from the source repo). `ruff format` replaces black — do not add black. mypy is **not** carried over yet (the source had it; typing 10,800 ported lines is its own task).
 
-- **CI:** `.github/workflows/ci.yml` — ruff check → ruff format --check → pytest, on every push and PR, against a Postgres 16 service so the integration tests actually run. (`release.yml` only builds the image on a version tag.)
+- **CI:** `.github/workflows/ci.yml` — ruff check → ruff format --check → pytest, on every PR and every push to `main` (a branch with no PR gets no run), against a Postgres 16 service so the integration tests actually run. (`release.yml` only builds the image on a version tag.)
 
 - **Packaging:** poetry
 

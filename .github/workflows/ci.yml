@@ -1,6 +1,8 @@
 name: CI
 
-# Lint + test on every push and PR.
+# Lint + test on every pull request, and on main after a merge. A push to another
+# branch runs nothing until it has a pull request: with `push` on every branch, a
+# branch with an open pull request ran the whole suite twice per push.
 #
 # This is deliberately NOT release.yml's job: release.yml builds and pushes the
 # container image on a version tag. This workflow is the correctness gate that
@@ -9,7 +11,7 @@ name: CI
 
 on:
   push:
-    branches: ["**"]
+    branches: [main]
   pull_request:
 
 permissions:
