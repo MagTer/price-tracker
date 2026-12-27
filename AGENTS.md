@@ -52,7 +52,7 @@ other clients at `.agents/skills/`), loaded when the task matches its descriptio
 
 ## Verification
 
-Run before and after every change; CI runs the same three on every pull request and on every push to `main`:
+Run before and after every change; CI runs the same three on every pull request and on every push to `main` (a merge the auto-merge job armed pushes without starting a run):
 
 ```bash
 poetry run ruff check src tests && poetry run ruff format --check src tests && poetry run pytest -q
@@ -65,8 +65,8 @@ throwaway container from the Status paragraph above and point the suite at it:
 has failed in a full run and passed in isolation (observed 2026-10-19 and 2026-10-31) —
 rerun it alone before treating it as a regression.
 
-A Dependabot patch or minor of `poetry.lock` merges itself (`ci.yml`'s `automerge`,
-`price-tracker:ADR-002`). **Adding a dependency includes deciding whether it goes on
+A Dependabot patch or minor of `poetry.lock` merges itself where `ci.yml`'s `automerge` can
+tell the tests see it (`price-tracker:ADR-002`); CI does not run on `main` after such a merge. **Adding a dependency includes deciding whether it goes on
 `automerge_hold` in `.agent-config.json`**: a package the tests never exercise that is left off
 merges its later bumps unseen, and nothing fails.
 

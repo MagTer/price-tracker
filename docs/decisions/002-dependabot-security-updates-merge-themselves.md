@@ -40,7 +40,7 @@ and a marker may only be dropped.
 
 Replayed 2026-12-27 over those fifteen, each against its merge base with `main`, using this
 list: #16, #19 and #21 arm; #17 holds as a major; #9 and #14 move no entry; #10 and #25 also
-change `pyproject.toml`; the other seven bump a held package. Of the 90 locked packages, 31 can
+change `pyproject.toml`; the other seven bump a held package. Of the 90 locked packages, 29 can
 arm with a patch.
 
 ## The hold list
@@ -62,12 +62,16 @@ Measured 2026-12-27 on the lockfile of that day, for each installed package:
 | What it does in production is never driven: no test opens a TLS connection (only `where()` runs) | certifi |
 | Every test replaces the client's request method (`tests/test_fetcher.py`), so the transport and its Chrome fingerprint are unseen | curl-cffi |
 | No test starts the server, which is the image's command; only its log formatter runs | uvicorn |
+| No test sends a real request (`httpx` is mocked or driven in process), so what carries the Resend mail and the fallback fetch is unseen; only constructors and exception classes run | h11, httpcore |
 
 Not held although one of the two measurements would say so: `fastmcp` has no module of its own
 (its code is `fastmcp-slim`, pinned by it), `ruff` is run by `lint-test`'s lint steps rather than
 by the suite, and `greenlet` and `cryptography` run as native code the second measurement cannot
 see (removing `greenlet` fails the database tests; `tests/test_cf_access.py` verifies RSA
 signatures).
+
+The second measurement says that some function ran, not that the one production depends on did:
+`h11` and `httpcore` passed it, and the host review of this change found them.
 
 **A new dependency is not on the list until someone puts it there.** The job holds the update that
 adds it, but not the later bumps: measure it when it is added.
@@ -87,6 +91,11 @@ adds it, but not the later bumps: measure it when it is added.
   a real poetry pull request. An output it leaves empty holds.
 - No required check builds the image, and none makes a request over the network or starts the
   server.
+- `disarm` is not a required check. If it fails on a person's push to an armed pull request,
+  `automerge` is skipped there, the old arming can stand, and green checks merge it.
+- Arming rests on the repository setting "Allow auto-merge" (on, read 2026-12-27). What the
+  branch rule's `require_extra_approval_for_unattributed_changes` does to a merge armed with the
+  workflow's token was not observed.
 - A merge made with the workflow's token starts no workflow, so CI does not run on `main` after
   it, and the branch rule does not require the head to be up to date.
 - A merge releases nothing: the update reaches production with the next tag.

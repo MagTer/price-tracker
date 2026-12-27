@@ -131,12 +131,11 @@ def requirement_roots(pyproject: dict):
         found = re.match(r"\s*([A-Za-z0-9._-]+)\s*(?:\[([^\]]*)\])?", requirement)
         if found and (not marker or marker_holds(marker, set())):
             yield canon(found[1]), {canon(e.strip()) for e in (found[2] or "").split(",") if e}
-    for group in pyproject["tool"]["poetry"].get("group", {}).values():
-        for name, spec in group["dependencies"].items():
-            if isinstance(spec, str):
-                yield canon(name), set()
-            elif isinstance(spec, dict) and not {"markers", "optional", "platform"} & set(spec):
-                yield canon(name), {canon(e) for e in spec.get("extras", [])}
+    for name, spec in pyproject["tool"]["poetry"]["group"]["dev"]["dependencies"].items():
+        if isinstance(spec, str):
+            yield canon(name), set()
+        elif isinstance(spec, dict) and not {"markers", "optional", "platform"} & set(spec):
+            yield canon(name), {canon(e) for e in spec.get("extras", [])}
 
 
 def installed_without(packages: dict, pyproject: dict, held: set) -> set:

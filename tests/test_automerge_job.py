@@ -77,6 +77,8 @@ dependencies = [
 ]
 [tool.poetry.group.dev.dependencies]
 runner = "^1.0"
+[tool.poetry.group.bench.dependencies]
+benched = "^1.0"
 """
 
 BASE = {
@@ -113,6 +115,7 @@ BASE = {
         entry("dns"),
         entry("plain", deps={"core": "*"}),
         entry("runner", groups=["dev"]),
+        entry("benched", groups=["bench"]),
         entry("marked", markers='sys_platform == "win32"'),
     ],
     "metadata": {"lock-version": "2.1", "python-versions": ">=3.12", "content-hash": "abc"},
@@ -357,6 +360,7 @@ HELD = [
     ("a_condition_it_does_not_understand", bump("odd-cond"), {}, {}, "no test install: odd-cond"),
     ("an_entry_marked_for_another_system", bump("marked"), {}, {}, "no test install: marked"),
     ("an_optional_line_with_no_extra", bump("bare-optional"), {}, {}, "no test install"),
+    ("a_group_ci_does_not_install", bump("benched"), {}, {}, "no test install: benched"),
     ("a_removed_entry", without("unasked"), {}, {}, "removes: unasked"),
     ("a_downgrade", bump("core", step=-1), {}, {}, "downgrades core"),
     ("a_line_that_installs_more", with_extra_asked(), {}, {}, "changes what is installed"),
@@ -540,6 +544,18 @@ def test_holds_every_listed_package_in_the_real_lockfile(ci, name):
 def test_holds_email_validator_behind_fastmcp_in_the_real_lockfile(ci):
     result = real_push(ci, "email-validator", config={"automerge_hold": ["fastmcp"]})
     assert "no test install: email-validator" in result.stdout, result.stdout + result.stderr
+
+
+@pytest.mark.parametrize("name", ["h11", "httpcore"])
+def test_holds_what_carries_requests_no_test_sends(ci, name):
+    ci.pull_request(
+        bump(name, REAL_LOCK),
+        config={"automerge_hold": HOLD},
+        base=REAL_LOCK,
+        pyproject=REAL_PYPROJECT,
+    )
+    result = ci.judge(ci.git("rev-parse", "pr"), NAMES=name)
+    assert f"{name} is in automerge_hold" in result.stdout, result.stdout + result.stderr
 
 
 def test_the_hold_list_names_locked_packages_once():
