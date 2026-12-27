@@ -546,7 +546,7 @@ def test_holds_email_validator_behind_fastmcp_in_the_real_lockfile(ci):
     assert "no test install: email-validator" in result.stdout, result.stdout + result.stderr
 
 
-@pytest.mark.parametrize("name", ["h11", "httpcore"])
+@pytest.mark.parametrize("name", ["h11", "httpcore", "httpx"])
 def test_holds_what_carries_requests_no_test_sends(ci, name):
     ci.pull_request(
         bump(name, REAL_LOCK),

@@ -40,7 +40,7 @@ and a marker may only be dropped.
 
 Replayed 2026-12-27 over those fifteen, each against its merge base with `main`, using this
 list: #16, #19 and #21 arm; #17 holds as a major; #9 and #14 move no entry; #10 and #25 also
-change `pyproject.toml`; the other seven bump a held package. Of the 90 locked packages, 29 can
+change `pyproject.toml`; the other seven bump a held package. Of the 90 locked packages, 28 can
 arm with a patch.
 
 ## The hold list
@@ -62,7 +62,7 @@ Measured 2026-12-27 on the lockfile of that day, for each installed package:
 | What it does in production is never driven: no test opens a TLS connection (only `where()` runs) | certifi |
 | Every test replaces the client's request method (`tests/test_fetcher.py`), so the transport and its Chrome fingerprint are unseen | curl-cffi |
 | No test starts the server, which is the image's command; only its log formatter runs | uvicorn |
-| No test sends a real request (`httpx` is mocked or driven in process), so what carries the Resend mail and the fallback fetch is unseen; only constructors and exception classes run | h11, httpcore |
+| No test sends a real request: `httpx` is mocked or driven in process, so what sends the Resend mail, the fallback fetch and the fetch of the Cloudflare Access signing keys is unseen (of `h11` and `httpcore` only constructors and exception classes run) | h11, httpcore, httpx |
 
 Not held although one of the two measurements would say so: `fastmcp` has no module of its own
 (its code is `fastmcp-slim`, pinned by it), `ruff` is run by `lint-test`'s lint steps rather than
@@ -71,7 +71,12 @@ see (removing `greenlet` fails the database tests; `tests/test_cf_access.py` ver
 signatures).
 
 The second measurement says that some function ran, not that the one production depends on did:
-`h11` and `httpcore` passed it, and the host review of this change found them.
+`h11`, `httpcore` and `httpx` passed it, and the host review of this change found them.
+
+A package is held when the tests drive nothing of what the app uses it for. One they drive for
+some of its uses is not, and no suite drives every part of any package. `anyio` is the known case:
+every request the tests make in process runs through it, but its sockets and TLS carry only the
+outbound requests no test sends.
 
 **A new dependency is not on the list until someone puts it there.** The job holds the update that
 adds it, but not the later bumps: measure it when it is added.
