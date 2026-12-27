@@ -52,10 +52,10 @@ other clients at `.agents/skills/`), loaded when the task matches its descriptio
 
 ## Verification
 
-Run before and after every change; CI runs the same three on every pull request and on every push to `main`:
+Run before and after every change; CI runs the same three on every pull request and on every push to `main` (a merge the auto-merge job armed pushes without starting a run):
 
 ```bash
-poetry run ruff check src tests && poetry run ruff format --check src tests && poetry run pytest -q
+poetry run ruff check src tests .github/scripts && poetry run ruff format --check src tests .github/scripts && poetry run pytest -q
 ```
 
 Without a reachable Postgres the integration tier skips cleanly. To run it, start the
@@ -64,6 +64,12 @@ throwaway container from the Status paragraph above and point the suite at it:
 **Known flake:** `tests/test_scheduler_leadership.py::TestPostgresLeaderLock::test_one_holder_at_a_time_and_takeover_when_the_holder_dies`
 has failed in a full run and passed in isolation (observed 2026-10-19 and 2026-10-31) —
 rerun it alone before treating it as a regression.
+
+A Dependabot patch or minor of `poetry.lock` merges itself where `ci.yml`'s `automerge` can
+tell the tests see it (`price-tracker:ADR-002`); CI does not run on `main` after such a merge.
+**Adding a dependency includes deciding whether it goes on `automerge_hold` in
+`.agent-config.json`**: a package the tests never exercise that is left off merges its later
+bumps unseen, and nothing fails.
 
 ## Technology Stack
 
@@ -93,7 +99,7 @@ Changing a stack component is a real decision — discuss it first. Everything b
 
 - **Lint/format:** ruff 0.14.4 (config inherited from the source repo). `ruff format` replaces black — do not add black. mypy is **not** carried over yet (the source had it; typing 10,800 ported lines is its own task).
 
-- **CI:** `.github/workflows/ci.yml` — ruff check → ruff format --check → pytest, on every PR and every push to `main` (a branch with no PR gets no run), against a Postgres 16 service so the integration tests actually run. (`release.yml` only builds the image on a version tag.)
+- **CI:** `.github/workflows/ci.yml` — ruff check → ruff format --check → pytest, on every PR and every push to `main` (a branch with no PR gets no run, and neither does a merge the auto-merge job armed), against a Postgres 16 service so the integration tests actually run. (`release.yml` only builds the image on a version tag.)
 
 - **Packaging:** poetry
 
@@ -230,7 +236,7 @@ Release = push a `v*` tag. That is the only trigger; `.github/workflows/release.
 #    tag whose code says a different version is a lie you will read back later.
 #    (It said 0.1.0 while prod ran v0.3.2. Don't let that happen again.)
 git switch -c <branch>    # before the first commit
-poetry run ruff check src tests && poetry run ruff format --check src tests && poetry run pytest -q
+poetry run ruff check src tests .github/scripts && poetry run ruff format --check src tests .github/scripts && poetry run pytest -q
 git push -u origin <branch>
 gh pr create --draft --fill
 
@@ -285,7 +291,7 @@ The image is `python:3.12-slim` — **no `curl`**; for in-container HTTP probing
 
 Traps that already cost time. Each one **passes silently** — that's why they're here.
 
-1. **`ruff` exists — and `B008`/`S101` are ignored on purpose.** ruff 0.14.4 is a declared dev-dependency, with the config inherited from the source repo (`ai-agent-platform/services/agent`); Phase 1 rewrote `pyproject.toml` from scratch and dropped it, which is why the planning docs kept assuming a ruff that wasn't there. Run `poetry run ruff check src tests` and `poetry run ruff format src tests` (`ruff format` is black-compatible and **replaces** black — do not add black). **Never "fix" `B008`:** it is FastAPI's `Depends()`-in-default-argument pattern, and hoisting the call out of the default argument breaks dependency injection — and with it the auth guard. `S101` is ignored because `assert` is how tests assert. **The test suite is the truth, not the linter:** if an auto-fix turns a test red, the fix was wrong — revert it (`UP017` and `UP032` rewrite real logic, not just style).
+1. **`ruff` exists — and `B008`/`S101` are ignored on purpose.** ruff 0.14.4 is a declared dev-dependency, with the config inherited from the source repo (`ai-agent-platform/services/agent`); Phase 1 rewrote `pyproject.toml` from scratch and dropped it, which is why the planning docs kept assuming a ruff that wasn't there. Run `poetry run ruff check src tests .github/scripts` and `poetry run ruff format src tests .github/scripts` (`ruff format` is black-compatible and **replaces** black — do not add black). **Never "fix" `B008`:** it is FastAPI's `Depends()`-in-default-argument pattern, and hoisting the call out of the default argument breaks dependency injection — and with it the auth guard. `S101` is ignored because `assert` is how tests assert. **The test suite is the truth, not the linter:** if an auto-fix turns a test red, the fix was wrong — revert it (`UP017` and `UP032` rewrite real logic, not just style).
 
 2. **`src/api/templates/admin.html` has no `<script>` tag.** It is three fragments split on `<!-- SECTION_SEPARATOR -->`, so a gate that extracts the `<script>` body gets **zero bytes** and `node --check` on empty input **exits 0** — it passes no matter what you wrote. The working incantation, and how to actually render and click the page, are in the `portal-ui` skill. **"The file parses" is not "the page renders."**
 
