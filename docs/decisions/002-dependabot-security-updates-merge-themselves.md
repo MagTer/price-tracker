@@ -35,7 +35,8 @@ newer Poetry than the one that wrote `main`'s (2.5.1 against 2.3.2 in its pull r
 and #21), which rewrites the notation of entries it does not update, `uvicorn`'s among them.
 Judging every changed field held six of the fifteen Python pull requests (#9, #14, #16, #17,
 #19, #21) for `uvicorn`, which none of them updates. What the other fields can change is asked
-separately: what the runner installs must stay the same, `groups` and `optional` must not change,
+separately: whether the runner installs each entry (Poetry installs every locked entry whose
+marker holds, asked for or not) and what the requirement lines reach must stay the same, `groups` and `optional` must not change,
 and a marker may only be dropped.
 
 Replayed 2026-12-27 over those fifteen, each against its merge base with `main`, using this
@@ -98,6 +99,8 @@ adds it, but not the later bumps: measure it when it is added.
   server.
 - `disarm` is not a required check. If it fails on a person's push to an armed pull request,
   `automerge` is skipped there, the old arming can stand, and green checks merge it.
+- If `automerge` is re-run alone and fails before its script (the checkout or
+  `fetch-metadata`), nothing disarms an arming from the earlier run.
 - Arming rests on the repository setting "Allow auto-merge" (on, read 2026-12-27). What the
   branch rule's `require_extra_approval_for_unattributed_changes` does to a merge armed with the
   workflow's token was not observed.

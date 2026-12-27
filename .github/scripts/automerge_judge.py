@@ -211,6 +211,9 @@ def judge(base: dict, head: dict, pyproject: dict, config: dict, names: list[str
     )
     for name, after in sorted(new.items()):
         before = old[name]
+        # Poetry installs every locked entry whose marker holds, asked for by a line or not.
+        if entry_installs(before) != entry_installs(after):
+            raise HeldError(f"the update changes whether the runner installs {name}")
         # A dropped marker only installs in more places, which `review` allows too.
         if any(before.get(k) != after.get(k) for k in ("groups", "optional")) or (
             after.get("markers") not in (None, before.get("markers"))

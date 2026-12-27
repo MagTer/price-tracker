@@ -296,14 +296,21 @@ def rewritten(lock: dict) -> dict:
     for package in new["package"]:
         if package["name"] == "web":
             package["dependencies"]["core"] = ">=1,!=1.1"
-        if package["name"] == "marked":
+        if package["name"] == "plain":
             del package["markers"]
     return new
 
 
+def with_marker(lock: dict, name: str, marker: str) -> dict:
+    new = copy.deepcopy(lock)
+    next(p for p in new["package"] if p["name"] == name)["markers"] = marker
+    return new
+
+
 def test_a_rewritten_entry_of_a_held_package_does_not_hold_the_update(ci):
-    head = rewritten(bump("runner"))
-    result = ci.push(head, {"NAMES": "runner"}, config={"automerge_hold": ["web"]})
+    base = with_marker(BASE, "plain", 'sys_platform == "linux"')
+    head = rewritten(bump("runner", base))
+    result = ci.push(head, {"NAMES": "runner"}, base=base, config={"automerge_hold": ["web"]})
     assert "armed: merges" in result.stdout, result.stdout + result.stderr
 
 
@@ -317,6 +324,12 @@ def with_extra_asked() -> dict:
     lock = bump("core")
     next(p for p in lock["package"] if p["name"] == "web")["dependencies"]["unasked"] = "*"
     return lock
+
+
+def without_marker(name: str, lock: dict = BASE) -> dict:
+    new = copy.deepcopy(lock)
+    del next(p for p in new["package"] if p["name"] == name)["markers"]
+    return new
 
 
 def assert_held(ci, result, reason: str):
@@ -370,6 +383,13 @@ HELD = [
         {},
         {},
         "groups, markers or optional",
+    ),
+    (
+        "a_dropped_marker_that_installs",
+        without_marker("marked", bump("core")),
+        {},
+        {},
+        "installs marked",
     ),
     ("an_added_entry", ADDED, {}, {}, "adds: newcomer"),
     ("a_major_dependabot_calls_a_patch", bump("core", part=0), {}, {}, "a major of core"),
@@ -556,6 +576,17 @@ def test_holds_what_carries_requests_no_test_sends(ci, name):
     )
     result = ci.judge(ci.git("rev-parse", "pr"), NAMES=name)
     assert f"{name} is in automerge_hold" in result.stdout, result.stdout + result.stderr
+
+
+def test_holds_a_bump_that_drops_the_windows_marker_of_colorama(ci):
+    ci.pull_request(
+        without_marker("colorama", bump("anyio", REAL_LOCK)),
+        config={"automerge_hold": HOLD},
+        base=REAL_LOCK,
+        pyproject=REAL_PYPROJECT,
+    )
+    result = ci.judge(ci.git("rev-parse", "pr"), NAMES="anyio")
+    assert "installs colorama" in result.stdout, result.stdout + result.stderr
 
 
 def test_the_hold_list_names_locked_packages_once():
