@@ -270,15 +270,15 @@ Docs-only, planning-only, or test-only commits do **not** earn a tag; they ride 
 
 Prod runs on the home-server platform's Kubernetes cluster `prod` (Deployment `price-tracker`, StatefulSet `price-tracker-postgres`, namespace `price-tracker`); the Dokploy VM it ran on was retired 2026-10-02, and nothing runs locally. Corrected 2026-10-06: this section described Dokploy until then.
 
-**Field logs.** The pod's stdout is collected into the platform's `logs-infra` store (14 d), readable from the dev seat with `telemetry-query` (its skill has the rules: `check` first, always a `_time:` filter, exit 1 is unknown, not empty):
+**Field logs.** The pod's stdout is collected into Loki's `infra` tenant on the platform (14 d), readable from the dev seat with `telemetry-query` (its skill has the rules: `check` first, `--start` or you read only the last hour, exit 1 is unknown, not empty). Corrected 2026-12-29: this named the store `logs-infra` and its LogsQL, which left the platform 2026-12-19 (home-server:ADR-053).
 
 ```bash
 telemetry-query check
-telemetry-query logs logs-infra '_time:1h kubernetes.container_name:=price-tracker level:WARNING' --limit 50
-telemetry-query logs logs-infra '_time:24h kubernetes.container_name:=price-tracker logger:="uvicorn.access" -_msg:~"/health"'
+telemetry-query logs infra '{namespace="price-tracker", container="price-tracker"} | json | level="WARNING"' --start "$(date -d -1day +%s)" --limit 50
+telemetry-query logs infra '{namespace="price-tracker", container="price-tracker"} | json | logger="uvicorn.access" != "/health"' --start "$(date -d -1day +%s)"
 ```
 
-Every console line is one JSON object (`infra/logbuffer.py`, `JsonLineFormatter`, since 2026-10-06), and the collector turns its keys into fields: `level` (Python's level name), `logger`, the message as `_msg`, a traceback in `exc`, and `time` as the row's timestamp. uvicorn's own loggers are routed through the same handler, so the access log is `logger:="uvicorn.access"`. Before this, every line was text and the store and Grafana read its level as "unknown". Still text, so still level-less: the `alembic upgrade head` that runs before uvicorn in the container, and Python `warnings`.
+Every console line is one JSON object (`infra/logbuffer.py`, `JsonLineFormatter`, since 2026-10-06), and `| json` in the query turns its keys into fields: `level` (Python's level name), `logger`, `msg`, a traceback in `exc`, and `time`. Loki also reads the level by itself, as `detected_level` in its own spelling (`warn`, not `WARNING`), filtered after the selector and without `| json`. uvicorn's own loggers are routed through the same handler, so the access log is `logger="uvicorn.access"`. Before this, every line was text and the store and Grafana read its level as "unknown". Still text, so `| json` finds no `level` in it: the `alembic upgrade head` that runs before uvicorn in the container (Loki reads `detected_level` from its lines all the same, measured 2026-12-29), and Python `warnings` (not measured).
 
 Live, from the ops LXC (the dev seat cannot reach the cluster's API): `sudo kubectl --kubeconfig /etc/talos-prod/kubeconfig -n price-tracker logs deploy/price-tracker --since=10m`.
 

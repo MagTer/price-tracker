@@ -75,13 +75,12 @@ class RingBufferLogHandler(logging.Handler):
 class JsonLineFormatter(logging.Formatter):
     """One JSON object per record, so the platform's log store reads the level as a field.
 
-    Production collects stdout with vlagent into the home-server platform's logs-infra
-    store. vlagent makes fields of JSON lines (and of klog) only; a text line such as
-    `2026-10-05 22:07:03,103 INFO     mcp.server…` stays one opaque string, and Grafana
-    showed every price-tracker row at level "unknown" (measured 2026-10-05: 36,565 rows
-    in 7 d, none with a level). The key names are the ones the collector looks for:
-    `time` becomes the row's timestamp, `msg` its message, and `level` is what Grafana's
-    VictoriaLogs datasource reads a level from.
+    Production's stdout goes to Loki's `infra` tenant on the home-server platform. Loki reads
+    `level` into `detected_level`, and a query's `| json` makes every key a field; a text line
+    such as `2026-10-05 22:07:03,103 INFO     mcp.server…` stays one opaque string. The key
+    names were chosen for the collector before it (vlagent, until 2026-12-19), when Grafana
+    showed every price-tracker row at level "unknown" (measured 2026-10-05: 36,565 rows in
+    7 d, none with a level). They stay, because queries filter on them.
     """
 
     def format(self, record: logging.LogRecord) -> str:
