@@ -25,6 +25,13 @@ def mock_session() -> AsyncMock:
     return session
 
 
+def _store(base_url: str) -> MagicMock:
+    """Mock Store row, as far as link_product_store reads it."""
+    store = MagicMock()
+    store.base_url = base_url
+    return store
+
+
 def _make_link(
     package_size: str | None = None,
     package_quantity: Decimal | None = None,
@@ -321,6 +328,7 @@ class TestPriceTrackerService:
         """Package data is created on the LINK — a 24-pack is a listing, not a product."""
         mock_session = AsyncMock()
         mock_session_factory.return_value.__aenter__.return_value = mock_session
+        mock_session.get.return_value = _store("https://www.willys.se")
 
         product_id = uuid.uuid4()
         store_id = uuid.uuid4()
@@ -346,6 +354,7 @@ class TestPriceTrackerService:
         """A NULL quantity is legitimate (04.1 D-02) — the first scrape autofills it."""
         mock_session = AsyncMock()
         mock_session_factory.return_value.__aenter__.return_value = mock_session
+        mock_session.get.return_value = _store("https://www.willys.se")
 
         service = PriceTrackerService(mock_session_factory)
         product_store = await service.link_product_store(
@@ -362,6 +371,7 @@ class TestPriceTrackerService:
         """Test link_product_store creates ProductStore link."""
         mock_session = AsyncMock()
         mock_session_factory.return_value.__aenter__.return_value = mock_session
+        mock_session.get.return_value = _store("https://www.ica.se")
 
         product_id = uuid.uuid4()
         store_id = uuid.uuid4()

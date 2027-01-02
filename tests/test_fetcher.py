@@ -12,6 +12,7 @@ from unittest.mock import AsyncMock, patch
 
 import pytest
 
+from domain import store_url
 from infra.fetcher import WebFetcher, _normalise_http_version
 
 
@@ -37,6 +38,14 @@ def _make_fetcher(responses: list) -> WebFetcher:
 def _no_sleep():
     with patch("infra.fetcher.asyncio.sleep", new_callable=AsyncMock) as sleep_mock:
         yield sleep_mock
+
+
+@pytest.fixture(autouse=True)
+def _test_hosts_allowed(monkeypatch):
+    """These tests stub the client and use reserved test hosts, which the fetcher would
+    otherwise refuse. The refusal itself is pinned in test_store_addresses.py."""
+    hosts = store_url.FETCH_HOSTS | {"example.test", "api.example.test"}
+    monkeypatch.setattr(store_url, "FETCH_HOSTS", hosts)
 
 
 class TestTransportSelection:

@@ -31,9 +31,9 @@ import re
 from dataclasses import dataclass
 from decimal import Decimal
 from typing import Protocol
-from urllib.parse import urlparse
 
 from domain.pricing import PKG_UNITS
+from domain.store_url import site_host
 
 logger = logging.getLogger(__name__)
 
@@ -154,29 +154,19 @@ class PackageGuess:
     label: str | None  # human label for the link's package_size field
 
 
-def _host(url: str) -> str | None:
-    """Lowercased hostname with any port and leading ``www.`` stripped; None if unparsable."""
-    try:
-        netloc = urlparse(url).netloc
-    except ValueError:
-        return None
-    host = netloc.split("@")[-1].split(":")[0].strip().lower()
-    if host.startswith("www."):
-        host = host[4:]
-    return host or None
-
-
 def match_store_by_url(url: str, stores: list) -> object | None:
-    """The store whose seeded base_url hostname EXACTLY matches the pasted URL's hostname.
+    """The store whose seeded base_url hostname EXACTLY matches the address's hostname.
 
-    Exact (www-insensitive) equality on purpose: matching by suffix would route
-    ``www.ica.se`` recipe pages to the ``handlaprivatkund.ica.se`` extractors.
+    THE answer to "is this address the store's?", for quick-add's match and for every path
+    that saves a link. Exact (www-insensitive) equality on purpose: matching by suffix
+    would route ``www.ica.se`` recipe pages to the ``handlaprivatkund.ica.se`` extractors.
+    An address ``domain.store_url`` cannot read plainly matches no store.
     """
-    host = _host(url)
+    host = site_host(url)
     if host is None:
         return None
     for store in stores:
-        if _host(store.base_url) == host:
+        if site_host(store.base_url) == host:
             return store
     return None
 

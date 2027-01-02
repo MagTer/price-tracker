@@ -137,6 +137,8 @@ src/
 │   │                # Also THE reader of the measure a store PRINTS its jfr-pris in
 │   │                # (printed_measure) — validation vetoes with it, the links panel
 │   │                # labels with it; one number, one answer about its unit.
+│   ├── store_url.py # THE reading of an outgoing address: which links may be saved (through
+│   │                # quickadd.match_store_by_url) and what the fetcher may request
 │   ├── schedule.py  # THE definition of check scheduling (store default → link override,
 │   │                # next-check time). Scheduler AND admin API both resolve through it.
 │   ├── categories.py # THE ordered category taxonomy (10 grocery sections in walk order) —
@@ -210,7 +212,7 @@ alembic/versions/   # 0001_initial (rewritten in place during 04.1 — see Gotch
 
 **Export/import is THE backup, and a backup is judged by what it leaves out (v0.26.0):** `GET /export` writes **every product in the tenant**. It used to inner-join *active watches*, so a tracker with products but no watch exported `products: []` under a **200 OK** — 15 prod products became a 205-byte file. A watch is one optional attribute of a product, never the condition for saving it. Format **1.1** carries `store_label` and keys each history row on `store_url` (the link's natural key — product+slug cannot address one of several links at one store, the pre-04.1 shape the AST gate forbids). `POST /import` restores products, links, watches **and price history**, deduped on `(link, checked_at)` so re-importing is idempotent; history used to be exported and then silently dropped. A 1.0 file still imports — its unaddressable history rows are skipped with a warning, never guessed at. The portal's button passes `history_days=0` = ALL history (the 30-day default silently truncated). `tests/test_export_import.py` is a real-Postgres round trip — export, wipe, import, compare — and these endpoints had **no test at all** before it, which is exactly how they rotted.
 
-**`POST /import` enforces the invariants every other write path has (v0.50.0):** offer inversion, quantity bounds, no unit overwrite, and a 20 MB cap.
+**`POST /import` enforces the invariants every other write path has (v0.50.0):** offer inversion, quantity bounds, no unit overwrite, and a 20 MB cap — and a link is created only with its own store's address (`domain/store_url.py`); any other is left out with its history, with a warning.
 
 ### Auth
 

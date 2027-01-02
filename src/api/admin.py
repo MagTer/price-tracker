@@ -90,7 +90,12 @@ from domain.schedule import (
     is_inherited,
     next_check_time_for_link,
 )
-from domain.service import PriceTrackerService, perform_price_check, price_history_rows
+from domain.service import (
+    PriceTrackerService,
+    StoreAddressError,
+    perform_price_check,
+    price_history_rows,
+)
 from domain.stats import build_statistics, product_offer_occasions
 from domain.tenant import DEFAULT_TENANT_ID
 from domain.validation import data_quality
@@ -937,6 +942,10 @@ async def quick_add(
                 package_quantity=package_qty,
                 store_label=(data.store_label or "").strip() or None,
             )
+        except StoreAddressError as e:
+            if created_product:
+                await service.delete_product(product_id)
+            raise HTTPException(status_code=400, detail=str(e)) from e
         except IntegrityError as e:
             if created_product:
                 await service.delete_product(product_id)
@@ -1360,6 +1369,8 @@ async def link_product_to_store(
         }
     except HTTPException:
         raise
+    except StoreAddressError as e:
+        raise HTTPException(status_code=400, detail=str(e)) from e
     except IntegrityError as e:
         # store_url is globally unique, so pasting an already-tracked URL is a normal user
         # action, not a fault. Without this arm it falls into the blanket handler below and
@@ -2814,7 +2825,9 @@ async def import_data(
     (a negative amount sorts FIRST in every cheapest-per-unit ranking), and an
     existing product's `unit` is never overwritten (the same one-way door
     ProductUpdate documents: re-scaling every link's quantity silently misscales
-    the product's whole kr/unit history). Each drop is a warning, never a guess.
+    the product's whole kr/unit history). A new link whose address is not its
+    store's is not created, and its history rows are skipped with it. Each drop is a
+    warning, never a guess.
 
     Args:
         file: JSON file upload.
@@ -2972,8 +2985,21 @@ async def import_data(
                 ps_stmt = select(ProductStore).where(ProductStore.store_url == store_url)
                 ps_result = await session.execute(ps_stmt)
                 existing_ps = ps_result.scalar_one_or_none()
-
                 if not existing_ps:
+                    # A new link is saved trimmed, as on the other paths; one already
+                    # stored under the file's exact text was found above.
+                    store_url = store_url.strip()
+                    ps_stmt = select(ProductStore).where(ProductStore.store_url == store_url)
+                    existing_ps = (await session.execute(ps_stmt)).scalar_one_or_none()
+
+                if not existing_ps and match_store_by_url(store_url, [store]) is None:
+                    # Same rule as every other path that saves a link. Only this link is
+                    # dropped; its history rows then find no link and are skipped too.
+                    warnings.append(
+                        f"Adressen '{store_url}' hör inte till {store.name} - länken hoppades över"
+                    )
+                    store_links_skipped += 1
+                elif not existing_ps:
                     # Outside (0, MAX] the amount is dropped, never guessed: a negative
                     # amount gives a negative kr/unit that sorts FIRST in every
                     # cheapest-per-unit ranking, and above Numeric(12,4) Postgres would
@@ -3077,7 +3103,7 @@ async def import_data(
                     price_points_skipped += 1
                     continue
 
-                link_id = link_by_url.get(row_url)
+                link_id = link_by_url.get(row_url) or link_by_url.get(row_url.strip())
                 if link_id is None:
                     warnings.append(f"No link for history URL '{row_url}', skipped price point")
                     price_points_skipped += 1
