@@ -11,11 +11,14 @@ logs settles it. See the transport bullet in the store-fetching skill.
 import asyncio
 import logging
 import os
+from collections.abc import Awaitable, Callable
 from html.parser import HTMLParser
 from typing import Any
-from urllib.parse import urlsplit
+from urllib.parse import urljoin, urlsplit
 
 import httpx
+
+from domain.store_url import fetch_refusal
 
 logger = logging.getLogger(__name__)
 
@@ -105,6 +108,16 @@ _CURL_HTTP_VERSIONS = {
 }
 
 
+# Redirects are followed HERE, not by the transport, so that each hop is judged before it
+# is requested.
+_REDIRECT_STATUSES = frozenset({301, 302, 303, 307, 308})
+_MAX_REDIRECTS = 10
+
+
+class _RefusedRequestError(Exception):
+    """An address the app will not request. Not a wall: nothing was asked of that host."""
+
+
 class WebFetcher:
     """Async web fetcher with a browser fingerprint and HTML text extraction.
 
@@ -163,7 +176,7 @@ class WebFetcher:
             return AsyncSession(
                 impersonate=_IMPERSONATE,
                 timeout=15,
-                allow_redirects=True,
+                allow_redirects=False,
                 # Only the locale is ours. Everything else that identifies the "browser" —
                 # User-Agent, sec-ch-ua, header ORDER — comes from the impersonation profile
                 # and must stay consistent with the TLS handshake it ships with.
@@ -185,7 +198,7 @@ class WebFetcher:
         # Bump _CHROME_MAJOR periodically; a stale major version is itself a mild bot tell.
         chrome_major = _CHROME_MAJOR
         client_kwargs: dict[str, Any] = dict(
-            follow_redirects=True,
+            follow_redirects=False,
             timeout=httpx.Timeout(15.0, connect=5.0),
             headers={
                 "User-Agent": (
@@ -260,6 +273,25 @@ class WebFetcher:
                 version,
             )
 
+    async def _follow(self, url: str, send: Callable[[str], Awaitable[Any]]) -> Any:
+        """``send`` the URL and each redirect target, refusing before the request."""
+        target = url
+        for _ in range(_MAX_REDIRECTS + 1):
+            reason = fetch_refusal(target)
+            if reason:
+                raise _RefusedRequestError(reason)
+            response = await send(target)
+            if response.status_code not in _REDIRECT_STATUSES:
+                return response
+            location = response.headers.get("location")
+            if not location:
+                return response
+            try:
+                target = urljoin(target, location)
+            except ValueError as e:
+                raise _RefusedRequestError("unreadable redirect target") from e
+        raise _RefusedRequestError("too many redirects")
+
     async def fetch(self, url: str) -> dict[str, Any]:
         """Fetch a page, returning {ok, text, html, error, blocked}.
 
@@ -267,13 +299,24 @@ class WebFetcher:
         (_WAF_BLOCK_STATUSES) fails FAST with blocked=True — no retry, since retrying can't
         clear a JS challenge. A transient failure (5xx, network, empty body) is retried a few
         times, then reported ok=False. Either way callers surface "blocked/failed, try again"
-        instead of extracting from an empty page.
+        instead of extracting from an empty page. An address the app will not request, first
+        hop or redirect target, is ok=False and blocked=False, with no retry.
         """
         last_error = "unknown error"
         for attempt in range(len(_RETRY_DELAYS_SECONDS) + 1):
             transient = False
             try:
-                response = await self._client.get(url)
+                response = await self._follow(url, self._client.get)
+            except _RefusedRequestError as e:
+                logger.warning("Refused to fetch %r: %s", url, e)
+                return {
+                    "url": url,
+                    "ok": False,
+                    "text": "",
+                    "html": "",
+                    "error": f"refused: {e}",
+                    "blocked": False,
+                }
             except Exception as e:  # network error / timeout — transient, worth a retry
                 last_error = str(e)
                 transient = True
@@ -379,17 +422,24 @@ class WebFetcher:
         }
         if referer:
             headers["Referer"] = referer
-        try:
+
+        async def send(target: str) -> Any:
             if self.transport == "curl_cffi":
                 for name in _NAVIGATION_ONLY_HEADERS:
                     headers[name] = None
-                response = await self._client.get(url, headers=headers)
-            else:
-                request = self._client.build_request("GET", url, headers=headers)
-                for name in _NAVIGATION_ONLY_HEADERS:
-                    if name in request.headers:
-                        del request.headers[name]
-                response = await self._client.send(request)
+                return await self._client.get(target, headers=headers)
+            request = self._client.build_request("GET", target, headers=headers)
+            for name in _NAVIGATION_ONLY_HEADERS:
+                if name in request.headers:
+                    del request.headers[name]
+            return await self._client.send(request)
+
+        try:
+            response = await self._follow(url, send)
+        except _RefusedRequestError as e:
+            logger.warning("Refused to fetch %r: %s", url, e)
+            error = f"refused: {e}"
+            return {"url": url, "ok": False, "data": None, "error": error, "blocked": False}
         except Exception as e:  # network error / timeout
             logger.warning("JSON fetch of %s failed: %s", url, e)
             return {"url": url, "ok": False, "data": None, "error": str(e), "blocked": False}

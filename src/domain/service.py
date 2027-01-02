@@ -37,6 +37,7 @@ from domain.pricing import (
     unit_price_expr,
 )
 from domain.protocols import ICheckAttemptLog, IFetcher, ILeafletLookup
+from domain.quickadd import match_store_by_url
 from domain.result import (
     PriceExtractionResult,
     StoreBlockedError,
@@ -46,6 +47,13 @@ from domain.result import (
 from domain.schedule import effective_schedule, is_inherited
 
 logger = logging.getLogger(__name__)
+
+
+class StoreAddressError(ValueError):
+    """A link was about to be saved with an address that is not its store's.
+
+    The message is shown to the user as it is, so it is Swedish.
+    """
 
 
 def _utc_now() -> datetime:
@@ -728,10 +736,22 @@ class PriceTrackerService:
 
         Returns:
             Created ProductStore instance.
+
+        Raises:
+            StoreAddressError: the address is not the chosen store's.
         """
         async with self.session_factory() as session:
             product_uuid = uuid.UUID(product_id)
             store_uuid = uuid.UUID(store_id)
+
+            store = await session.get(Store, store_uuid)
+            if store is None:
+                raise StoreAddressError("Butiken hittades inte")
+            if match_store_by_url(store_url, [store]) is None:
+                raise StoreAddressError(
+                    f"Adressen hör inte till {store.name} — "
+                    "länken måste gå till butikens egen webbplats"
+                )
 
             product_store = ProductStore(
                 product_id=product_uuid,

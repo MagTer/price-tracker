@@ -94,6 +94,11 @@ Chrome TLS/h2 impersonation via curl_cffi, and honest fail-fast on bot walls.
   Entra gate, and is protected by `MCP_BEARER_TOKEN`. The endpoint is
   **fail-closed**: if `MCP_BEARER_TOKEN` is unset, every `/mcp` request returns
   503. Token comparison is constant-time.
+- **Store addresses.** A link is saved only with its own store's address (create,
+  quick-add, replace and import alike; an import skips any other link with a warning
+  and keeps the rest). The fetcher requests only `http`/`https` on the default port,
+  on a host the app calls, and holds every redirect target to the same rule. The
+  definition is `src/domain/store_url.py`.
 
 ## Environment variables
 

@@ -137,6 +137,8 @@ src/
 │   │                # Also THE reader of the measure a store PRINTS its jfr-pris in
 │   │                # (printed_measure) — validation vetoes with it, the links panel
 │   │                # labels with it; one number, one answer about its unit.
+│   ├── store_url.py # THE reading of an outgoing address: which links may be saved (through
+│   │                # quickadd.match_store_by_url) and what the fetcher may request
 │   ├── schedule.py  # THE definition of check scheduling (store default → link override,
 │   │                # next-check time). Scheduler AND admin API both resolve through it.
 │   ├── categories.py # THE ordered category taxonomy (10 grocery sections in walk order) —
