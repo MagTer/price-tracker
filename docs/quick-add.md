@@ -85,6 +85,7 @@ DB, no LLM — so every rule is unit-testable in isolation (`tests/test_quickadd
 |---|---|
 | URL not http(s) | 400 |
 | Hostname matches no store | 422, message names the stores |
+| Confirm with an address that is not the chosen store's | 400, and a product made for the link is removed again |
 | URL already tracked | Preview short-circuits **before** fetching (no page load); confirm returns 409 |
 | Page fetch fails | Preview 502; confirm 201 with `check.success=false` |
 | No structured tier names the product | Preview returns `name: null` — UI says "fyll i namnet själv"; the flow still works, you just type the name |
@@ -93,7 +94,9 @@ DB, no LLM — so every rule is unit-testable in isolation (`tests/test_quickadd
 
 ## Extension points
 
-- **New store:** seed its `base_url` (migration) — store matching needs nothing else.
+- **New store:** seed its `base_url` (migration) and add its host to `STORE_HOSTS` in
+  `src/domain/store_url.py`, or the fetcher refuses every request to it. Store matching
+  needs nothing else.
   JSON-LD support is free if the store embeds schema.org; otherwise the store needs its
   own extractor (store API or page state) — there is no model fallback (v0.66.0).
 - **New ICA butik (v0.8.0 — env config, no code change):** set `QUICKADD_STORE_LABELS`

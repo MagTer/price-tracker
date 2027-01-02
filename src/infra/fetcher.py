@@ -275,7 +275,8 @@ class WebFetcher:
 
     async def _follow(self, url: str, send: Callable[[str], Awaitable[Any]]) -> Any:
         """``send`` the URL and each redirect target, refusing before the request."""
-        target = url
+        # Links saved before addresses were trimmed on the way in may carry space.
+        target = url.strip()
         for _ in range(_MAX_REDIRECTS + 1):
             reason = fetch_refusal(target)
             if reason:

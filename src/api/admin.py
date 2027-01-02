@@ -2825,7 +2825,9 @@ async def import_data(
     (a negative amount sorts FIRST in every cheapest-per-unit ranking), and an
     existing product's `unit` is never overwritten (the same one-way door
     ProductUpdate documents: re-scaling every link's quantity silently misscales
-    the product's whole kr/unit history). Each drop is a warning, never a guess.
+    the product's whole kr/unit history). A new link whose address is not its
+    store's is not created, and its history rows are skipped with it. Each drop is a
+    warning, never a guess.
 
     Args:
         file: JSON file upload.
@@ -2983,6 +2985,12 @@ async def import_data(
                 ps_stmt = select(ProductStore).where(ProductStore.store_url == store_url)
                 ps_result = await session.execute(ps_stmt)
                 existing_ps = ps_result.scalar_one_or_none()
+                if not existing_ps:
+                    # A new link is saved trimmed, as on the other paths; one already
+                    # stored under the file's exact text was found above.
+                    store_url = store_url.strip()
+                    ps_stmt = select(ProductStore).where(ProductStore.store_url == store_url)
+                    existing_ps = (await session.execute(ps_stmt)).scalar_one_or_none()
 
                 if not existing_ps and match_store_by_url(store_url, [store]) is None:
                     # Same rule as every other path that saves a link. Only this link is
@@ -3095,7 +3103,7 @@ async def import_data(
                     price_points_skipped += 1
                     continue
 
-                link_id = link_by_url.get(row_url)
+                link_id = link_by_url.get(row_url) or link_by_url.get(row_url.strip())
                 if link_id is None:
                     warnings.append(f"No link for history URL '{row_url}', skipped price point")
                     price_points_skipped += 1

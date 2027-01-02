@@ -7,6 +7,9 @@ before every request and every redirect hop (is this any host the app may call?)
 The reading is deliberately narrow. The string judged here is parsed again by the HTTP
 client, so a form that two parsers could read differently is refused, not interpreted:
 the authority is ASCII letters, digits, hyphens and dots, plus the scheme's own port.
+
+Nothing is trimmed here: a caller strips the address FIRST and then judges, saves and
+requests that one string.
 """
 
 import re
@@ -45,12 +48,13 @@ FETCH_HOSTS = STORE_HOSTS | _EXTRA_FETCH_HOSTS
 
 def _read_host(url: str) -> tuple[str | None, str]:
     """(host without ``www.``, "") for a well-formed address, else (None, why not)."""
-    text = url.strip()
+    if url != url.strip():
+        return None, "space around the address"
     # Checked before parsing: urlsplit silently drops tabs and newlines.
-    if any(ord(char) < 32 or ord(char) == 127 for char in text):
+    if any(ord(char) < 32 or ord(char) == 127 for char in url):
         return None, "control character in address"
     try:
-        parts = urlsplit(text)
+        parts = urlsplit(url)
     except ValueError:
         return None, "unreadable address"
     if parts.scheme not in _DEFAULT_PORTS:

@@ -19,7 +19,7 @@ from api.admin import get_db as admin_get_db
 from api.admin import get_price_tracker_service
 from api.app import create_app
 from api.auth import Principal, get_principal
-from domain.models import Product, ProductStore, Store
+from domain.models import PricePoint, Product, ProductStore, Store
 from domain.quickadd import match_store_by_url
 from domain.service import PriceTrackerService
 from domain.tenant import DEFAULT_TENANT_ID
@@ -37,7 +37,6 @@ FOREIGN = "https://elsewhere.test/produkt/x"
         "http://willys.se/produkt/x",
         "https://WWW.Willys.SE:443/produkt/x",
         "http://www.willys.se:80/produkt/x",
-        "  https://www.willys.se/produkt/x ",
     ],
 )
 def test_a_store_address_is_the_stores(url):
@@ -48,6 +47,7 @@ def test_a_store_address_is_the_stores(url):
     "url",
     [
         FOREIGN,
+        "  https://www.willys.se/produkt/x ",
         "ftp://www.willys.se/x",
         "//www.willys.se/x",
         "www.willys.se/x",
@@ -227,6 +227,17 @@ async def test_the_allowed_hosts_are_the_seeded_stores(db_session):
     assert {site_host(s.base_url) for s in stores} == STORE_HOSTS
 
 
+PADDED = "  https://www.willys.se/produkt/Mjolk-2_ST \n"
+
+
+async def test_a_padded_address_is_requested_as_it_was_judged():
+    """A link saved with surrounding space before the rule existed keeps being checked."""
+    fetcher, seen = _fetcher_over(lambda request: httpx.Response(200, text="x"))
+    result = await fetcher.fetch(PADDED)
+    assert result["ok"] is True
+    assert seen == [PADDED.strip()]
+
+
 # --- The paths that save a link ----------------------------------------------------------
 
 
@@ -326,3 +337,39 @@ async def test_import_skips_the_refused_link_and_keeps_the_rest(client, session_
     assert sum("hör inte till Willys" in w for w in summary["warnings"]) == 2
     async with session_factory() as s:
         assert (await s.execute(select(ProductStore.store_url))).scalars().all() == [good]
+
+
+@pytest.mark.integration
+async def test_a_padded_address_is_saved_trimmed(client, session_factory):
+    store_id, product_id = await _willys_and_product(session_factory)
+    r = await client.post(
+        f"/products/{product_id}/stores", json={"store_id": store_id, "store_url": PADDED}
+    )
+    assert r.status_code == 201, r.text
+    async with session_factory() as s:
+        assert (await s.execute(select(ProductStore.store_url))).scalar_one() == PADDED.strip()
+
+
+@pytest.mark.integration
+async def test_import_trims_a_new_link_and_still_finds_its_history(client, session_factory):
+    payload = {
+        "version": "1.1",
+        "products": [
+            {
+                "name": "Importerad",
+                "unit": "kg",
+                "store_links": [{"store_slug": "willys", "store_url": PADDED}],
+            }
+        ],
+        "price_history": [
+            {"store_url": PADDED, "checked_at": "2026-01-01T06:00:00", "price_sek": 10}
+        ],
+    }
+    files = {"file": ("backup.json", json.dumps(payload).encode(), "application/json")}
+    for created in (1, 0):  # a second import of the same file finds the link it made
+        r = await client.post("/import", files=files)
+        assert r.status_code == 200, r.text
+        assert r.json()["summary"]["store_links_created"] == created
+    async with session_factory() as s:
+        assert (await s.execute(select(ProductStore.store_url))).scalar_one() == PADDED.strip()
+    assert await _count(session_factory, PricePoint) == 1

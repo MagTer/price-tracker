@@ -747,6 +747,7 @@ class PriceTrackerService:
             store = await session.get(Store, store_uuid)
             if store is None:
                 raise StoreAddressError("Butiken hittades inte")
+            store_url = store_url.strip()
             if match_store_by_url(store_url, [store]) is None:
                 raise StoreAddressError(
                     f"Adressen hör inte till {store.name} — "
